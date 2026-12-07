@@ -112,10 +112,10 @@ Per top driver: headline + share, initiators table, 5 `example-conv` rows with C
 For "why did X move between A and B": reason chips, coded comments, drivers. Each row answers how big the cause is and how it moved in B. Replaces the A share / B share / p table. Rules: [SKILL.md](../SKILL.md#comparisons-show-the-shift-not-the-report).
 
 ```
-Cause                          Share of comments        Change in B
-Phone callback failed          ██████████████  25.1%        ▕▬        -1.2pp   (faded: chance)
+Cause (410)                    Share of comments (410)  Change in B
+Phone callback failed (103)    ██████████████  25.1%        ▕▬        -1.2pp   (faded: chance)
 "rang once and disconnected"
-Problem not solved             ████████        14.6%         ▬▬▬▏     +2.3pp   (orange: worse)
+Problem not solved (60)        ████████        14.6%         ▬▬▬▏     +2.3pp   (orange: worse)
 ```
 
 ```html
@@ -135,6 +135,7 @@ Problem not solved             ████████        14.6%         ▬
 .shift-head { font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); padding-bottom: 8px; border-bottom: 1px solid var(--border); }
 .shift-group { grid-column: 1 / -1; font-size: var(--text-sm); font-weight: 600; margin-top: 12px; }
 .shift-name { font-size: var(--text-base); font-weight: 600; }
+.cnt { color: var(--ink-soft); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .shift-quote { font-size: var(--text-sm); font-style: italic; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .size-cell, .shift-cell { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
 .size-track { flex: 1; height: 12px; border-radius: var(--radius-pill); background: var(--canvas-deep); overflow: hidden; }
@@ -159,7 +160,8 @@ Item shape, computed upstream (Python), so the page never runs a test:
 ```javascript
 // share: % of the pooled base; shift: B share minus A share, in pp, same base
 // real: two-sided z-test p < 0.05; polarity: "bad" (complaint) | "good" | "neutral"
-{ name: "Problem not solved", quote: "cannot resolve the issue...", share: 14.6, shift: 2.3, real: false, polarity: "bad" }
+// a, b: raw counts per group; the row label shows (a + b)
+{ name: "Problem not solved", quote: "cannot resolve the issue...", a: 26, b: 34, share: 14.6, shift: 2.3, real: false, polarity: "bad" }
 ```
 
 ```javascript
@@ -168,23 +170,32 @@ function shiftTone(x) {
   if (x.polarity === "neutral") return "neutral";
   return (x.shift > 0) === (x.polarity === "bad") ? "worse" : "better";
 }
-function shiftRows(groups, sizeHead, nameHead) {   // groups: [{ title?, items: [...] }]
+const cnt = (n) => n == null ? "" : ` <span class="cnt">(${fmtInt(n)})</span>`;
+// groups: [{ title?, total?, items: [...] }]; total: base for the headers
+function shiftRows(groups, sizeHead, nameHead, total) {
   const all = groups.flatMap((g) => g.items);
   const maxShift = Math.max(5, ...all.map((x) => Math.abs(x.shift)));   // floor 5pp so noise stays small
   const maxShare = Math.max(...all.map((x) => x.share));
   const row = (x) => {
     const w = 50 * Math.abs(x.shift) / maxShift, chance = x.real ? "" : "is-chance";
     const pos = x.shift >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
-    return `<div><div class="shift-name">${escHtml(x.name)}</div>${x.quote ? `<div class="shift-quote" title="${escHtml(x.quote)}">\u201C${escHtml(x.quote)}\u201D</div>` : ""}</div>
+    return `<div><div class="shift-name">${escHtml(x.name)}${cnt(x.a + x.b)}</div>${x.quote ? `<div class="shift-quote" title="${escHtml(x.quote)}">\u201C${escHtml(x.quote)}\u201D</div>` : ""}</div>
       <div class="size-cell"><div class="size-track"><div class="size-fill" style="width:${100 * x.share / maxShare}%"></div></div><span>${fmtPct(x.share)}</span></div>
       <div class="shift-cell"><div class="shift-track"><div class="shift-fill ${shiftTone(x)} ${chance}" style="${pos}"></div></div><span class="shift-val ${chance}">${fmtPp1(x.shift)}</span></div>`;
   };
-  return `<div class="shift-head">${nameHead || "Cause"}</div><div class="shift-head">${sizeHead}</div><div class="shift-head">Change in B</div>` +
-    groups.map((g) => (g.title ? `<div class="shift-group">${escHtml(g.title)}</div>` : "") + g.items.map(row).join("")).join("");
+  return `<div class="shift-head">${nameHead || "Cause"}${cnt(total)}</div><div class="shift-head">${sizeHead}${cnt(total)}</div><div class="shift-head">Change in B</div>` +
+    groups.map((g) => (g.title ? `<div class="shift-group">${escHtml(g.title)}${cnt(g.total)}</div>` : "") + g.items.map(row).join("")).join("");
 }
 ```
 
 The info hover on the card title carries the method: what the size base is, how change is computed, the test and threshold behind solid vs faded, and that quotes have no personal details. The closed table holds A n, B n, A share, B share and change. No p column there either.
+
+**Bracketed totals, both places.** Row label: `Cause (a + b)`. Headers: cause and share headers get the overall base, count headers get their group base (`A comments (194)`, `B comments (216)`), group header rows get the group base (`Okay scores (230)`). Change columns get none. Same `cnt()` helper in the collapsed table:
+
+```javascript
+`<thead><tr><th>Main cause${cnt(total)}</th><th class="num">A comments${cnt(totA)}</th><th class="num">B comments${cnt(totB)}</th>...`
+items.map((x) => `<tr><td>${escHtml(x.name)}${cnt(x.a + x.b)}</td>...`)
+```
 
 ---
 

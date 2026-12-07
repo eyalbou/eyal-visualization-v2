@@ -1,12 +1,12 @@
 ---
 name: eyal-visualization-v2
 description: Use when the user asks to "eyal visualize v2", "/eyal-visualize-v2", "soft UI dashboard", "build dashboard v2", "app shell dashboard", or wants the Soft UI system (full-page geometric hero, rounded cards, pill nav, trend chips). Self-contained -- do not read eyal-visualization v1. No decorative images. Defer to studio-data-visualization only for Wix branding.
-version: 0.18.0
+version: 0.19.0
 ---
 
 # Eyal Visualization v2 (Soft UI)
 
-**Skill version 0.18.0** -- same value as [VERSION](VERSION) and the YAML `version` above. To check you are current, compare your `VERSION` file against `VERSION` on `main` in `eyalbou/eyal-visualization-v2`. Older copy: pull the repo, or in Willow resync From GitHub.
+**Skill version 0.19.0** -- same value as [VERSION](VERSION) and the YAML `version` above. To check you are current, compare your `VERSION` file against `VERSION` on `main` in `eyalbou/eyal-visualization-v2`. Older copy: pull the repo, or in Willow resync From GitHub.
 
 Standalone skill. Geometric hero, ice canvas, white cards, pills, trend chips, optional app shell. Do **not** open `eyal-visualization` v1 files. Defer to `studio-data-visualization` only when the user asks for Wix branding.
 
@@ -109,7 +109,7 @@ Run **when the skill is called**, before showing the file. Analytics vs shell is
 - [ ] Every tab panel is `<section class="view" id="view-<tab>">` (starter pattern), so each tab can be linted on its own
 - [ ] Tabs: Overview → drill-down(s) → Recommendations → Sampling → Methodology. Do not put actions on Overview. Sampling may be a **filter recap** (inclusion / exclusion / n remaining) -- still its own tab. Not a required session sampler. If a **session sampler table** exists: uuid is the User Manager link; conversation id is the conversation URL; no extra URL columns. [Sampling table](#sampling-table-ids-are-the-links)
 - [ ] One primary visual per question; chart type from the [chooser](#chart-chooser); title = finding in stakeholder English
-- [ ] A vs B breakdowns (reason chips, coded comments, drivers): size + shift rows, change in pp, solid / faded for chance, one example quote per cause, full A/B numbers in a closed collapse. No p column, no `p=` anywhere visible. [Comparisons](#comparisons-show-the-shift-not-the-report)
+- [ ] A vs B breakdowns (reason chips, coded comments, drivers): size + shift rows, change in pp, solid / faded for chance, one example quote per cause, full A/B numbers in a closed collapse. Row labels end with `(n)`, share / count headers end with `(base)`, group headers with `(group base)`. No p column, no `p=` anywhere visible. [Comparisons](#comparisons-show-the-shift-not-the-report)
 - [ ] At most 3 insight bullets under the chart (outcome, not method). One short under-chart caveat only if skipping it would misread the number
 - [ ] Extra method / definitions / grain live in **hover info**, `*`, collapse, or Methodology. Every domain term, internal name, or metric definition on screen has an info hover
 - [ ] UI strings use `-` only; chat drafts may still use `--`
@@ -289,6 +289,7 @@ When the question is "why did X move between A and B" (reason chips, coded comme
 - **Primary visual: size + shift rows.** One row per cause: name with one short example quote under it, a size bar (share with both groups together, `--accent`, magnitude only), and a diverging change bar (B minus A in pp) from a center line. Recipe: [component-recipes.md](references/component-recipes.md#size--shift-rows-ab-cause-comparison).
 - **Change color is valence.** A complaint that rises in B is `--warning`, one that falls is `--success`. Positive reasons flip. A catch-all bucket is `--ink-soft`.
 - **Significance is a mark, not a number.** Solid = beyond chance, faded (opacity 0.35) = could be chance. The legend says it in plain words, the test and threshold sit in the info hover. No p column, no `p=` in captions, bullets or card bodies: `copy-check.py` fails them.
+- **Counts in brackets on every cause table.** Each row label ends with its own count, `Phone callback failed (103)`: the conversations (or picks) behind that cause, both groups together. Each column header that holds shares or counts ends with its base, `Share of comments (410)`, `A comments (194)`; the cause header carries the overall total. Group header rows carry the group base, `Okay scores (230)`. Brackets are `--ink-soft`, weight 400, `fmtInt`. Applies to size + shift rows and to the collapsed full-numbers table alike. Change columns (pp) get no bracket.
 - **Sort by size**, catch-all last. When bases differ (chips per score group), group the rows under a header row.
 - **Size and change share one base.** Mix shift = B's share of its own comments minus A's share of its own. Name the base in the hover.
 - **The example quote stays on screen** (one line, ellipsis, full text in `title`). It's the fastest way to say what a cause means. No personal details.
