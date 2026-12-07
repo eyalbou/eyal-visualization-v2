@@ -107,6 +107,85 @@ Toggle `.open` on click; close on outside click. Use on KPI labels and section h
 
 Per top driver: headline + share, initiators table, 5 `example-conv` rows with Chatbot links + reasoning snippet.
 
+## Size + shift rows (A/B cause comparison)
+
+For "why did X move between A and B": reason chips, coded comments, drivers. Each row answers how big the cause is and how it moved in B. Replaces the A share / B share / p table. Rules: [SKILL.md](../SKILL.md#comparisons-show-the-shift-not-the-report).
+
+```
+Cause                          Share of comments        Change in B
+Phone callback failed          ██████████████  25.1%        ▕▬        -1.2pp   (faded: chance)
+"rang once and disconnected"
+Problem not solved             ████████        14.6%         ▬▬▬▏     +2.3pp   (orange: worse)
+```
+
+```html
+<div class="legend">
+  <span style="--sw: var(--warning)">Worse in B</span>
+  <span style="--sw: var(--success)">Better in B</span>
+  <span class="sw-chance" style="--sw: var(--ink-soft)">Faded: could be chance</span>
+</div>
+<div class="shift-grid" id="themeShift"></div>
+<div class="insight read"><ul id="themeRead"></ul></div>
+<details class="collapse-card nested"><summary><i class="ph ph-caret-right" aria-hidden="true"></i>Full numbers by group</summary>
+  <div class="tbl-wrap"><table class="data" id="themeTable"></table></div></details>
+```
+
+```css
+.shift-grid { display: grid; grid-template-columns: minmax(240px, 1.4fr) minmax(160px, 1fr) minmax(200px, 1fr); gap: 12px 32px; align-items: center; margin-top: 24px; }
+.shift-head { font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.shift-group { grid-column: 1 / -1; font-size: var(--text-sm); font-weight: 600; margin-top: 12px; }
+.shift-name { font-size: var(--text-base); font-weight: 600; }
+.shift-quote { font-size: var(--text-sm); font-style: italic; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.size-cell, .shift-cell { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.size-track { flex: 1; height: 12px; border-radius: var(--radius-pill); background: var(--canvas-deep); overflow: hidden; }
+.size-fill { height: 100%; border-radius: var(--radius-pill); background: var(--accent); }
+.shift-track { position: relative; flex: 1; height: 20px; }
+.shift-track::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--border-strong); }
+.shift-fill { position: absolute; top: 4px; height: 12px; border-radius: 6px; }
+.shift-fill.worse { background: var(--warning); }
+.shift-fill.better { background: var(--success); }
+.shift-fill.neutral { background: var(--ink-soft); }
+.shift-fill.is-chance { opacity: 0.35; }
+.shift-val { width: 64px; text-align: right; }
+.shift-val.is-chance { color: var(--ink-soft); font-weight: 500; }
+.legend .sw-chance::before { opacity: 0.35; }
+.card .insight.read { box-shadow: none; background: var(--canvas); margin: 24px 0 0; padding: 16px 20px; }
+details.collapse-card.nested { box-shadow: none; padding: 16px 0 0; margin: 16px 0 0; border-top: 1px solid var(--border); border-radius: 0; background: none; }
+@media (max-width: 900px) { .shift-grid { grid-template-columns: 1fr; gap: 4px; } .shift-head { display: none; } }
+```
+
+Item shape, computed upstream (Python), so the page never runs a test:
+
+```javascript
+// share: % of the pooled base; shift: B share minus A share, in pp, same base
+// real: two-sided z-test p < 0.05; polarity: "bad" (complaint) | "good" | "neutral"
+{ name: "Problem not solved", quote: "cannot resolve the issue...", share: 14.6, shift: 2.3, real: false, polarity: "bad" }
+```
+
+```javascript
+function fmtPp1(v) { return v == null || isNaN(v) ? "-" : (v > 0 ? "+" : "") + Number(v).toFixed(1) + "pp"; }
+function shiftTone(x) {
+  if (x.polarity === "neutral") return "neutral";
+  return (x.shift > 0) === (x.polarity === "bad") ? "worse" : "better";
+}
+function shiftRows(groups, sizeHead, nameHead) {   // groups: [{ title?, items: [...] }]
+  const all = groups.flatMap((g) => g.items);
+  const maxShift = Math.max(5, ...all.map((x) => Math.abs(x.shift)));   // floor 5pp so noise stays small
+  const maxShare = Math.max(...all.map((x) => x.share));
+  const row = (x) => {
+    const w = 50 * Math.abs(x.shift) / maxShift, chance = x.real ? "" : "is-chance";
+    const pos = x.shift >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
+    return `<div><div class="shift-name">${escHtml(x.name)}</div>${x.quote ? `<div class="shift-quote" title="${escHtml(x.quote)}">\u201C${escHtml(x.quote)}\u201D</div>` : ""}</div>
+      <div class="size-cell"><div class="size-track"><div class="size-fill" style="width:${100 * x.share / maxShare}%"></div></div><span>${fmtPct(x.share)}</span></div>
+      <div class="shift-cell"><div class="shift-track"><div class="shift-fill ${shiftTone(x)} ${chance}" style="${pos}"></div></div><span class="shift-val ${chance}">${fmtPp1(x.shift)}</span></div>`;
+  };
+  return `<div class="shift-head">${nameHead || "Cause"}</div><div class="shift-head">${sizeHead}</div><div class="shift-head">Change in B</div>` +
+    groups.map((g) => (g.title ? `<div class="shift-group">${escHtml(g.title)}</div>` : "") + g.items.map(row).join("")).join("");
+}
+```
+
+The info hover on the card title carries the method: what the size base is, how change is computed, the test and threshold behind solid vs faded, and that quotes have no personal details. The closed table holds A n, B n, A share, B share and change. No p column there either.
+
 ---
 
 ## Trend Chip (cross-population, not time series)

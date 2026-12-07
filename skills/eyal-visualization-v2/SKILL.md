@@ -1,12 +1,12 @@
 ---
 name: eyal-visualization-v2
 description: Use when the user asks to "eyal visualize v2", "/eyal-visualize-v2", "soft UI dashboard", "build dashboard v2", "app shell dashboard", or wants the Soft UI system (full-page geometric hero, rounded cards, pill nav, trend chips). Self-contained -- do not read eyal-visualization v1. No decorative images. Defer to studio-data-visualization only for Wix branding.
-version: 0.17.0
+version: 0.18.0
 ---
 
 # Eyal Visualization v2 (Soft UI)
 
-**Skill version 0.17.0** -- same value as [VERSION](VERSION) and the YAML `version` above. To check you are current, compare your `VERSION` file against `VERSION` on `main` in `eyalbou/eyal-visualization-v2`. Older copy: pull the repo, or in Willow resync From GitHub.
+**Skill version 0.18.0** -- same value as [VERSION](VERSION) and the YAML `version` above. To check you are current, compare your `VERSION` file against `VERSION` on `main` in `eyalbou/eyal-visualization-v2`. Older copy: pull the repo, or in Willow resync From GitHub.
 
 Standalone skill. Geometric hero, ice canvas, white cards, pills, trend chips, optional app shell. Do **not** open `eyal-visualization` v1 files. Defer to `studio-data-visualization` only when the user asks for Wix branding.
 
@@ -34,6 +34,7 @@ This file plus `references/` and `assets/` is the full pack.
 | Accent | `#2563EB` default; never ask. [Hard constraint 4](#hard-constraints) |
 | Recs type | Recommendations type palette: blue primary, purple add, mint go, yellow wait/look, red severe-only. Use 2-3 colors when enough. [Recommendations](#recommendations-tab-action-grid) |
 | Motion no-op | If a click does not change the screen, skip animation and skip re-render. [No motion on no-ops](#no-motion-on-no-ops) |
+| A/B causes | Size + shift rows: how big each cause is, what moved in B. No A share / B share / p columns on screen. [Comparisons](#comparisons-show-the-shift-not-the-report) |
 
 Maps only if the question is geo.
 
@@ -58,7 +59,7 @@ Maps only if the question is geo.
 
 **Scaffold:** copy `assets/analytics-starter.html` or `assets/app-shell-starter.html` **from disk**. Do **not** Read the full HTML into context.
 
-**If-needed:** [analytics-storytelling.md](references/analytics-storytelling.md) (analytics), [funnel-graph.md](references/funnel-graph.md) (3-stage conversion), [flow-graph.md](references/flow-graph.md) (units split into destinations, 2+ levels), [app-shell-patterns.md](references/app-shell-patterns.md) (shell), [chartjs-configs.md](references/chartjs-configs.md) (drawing Chart.js -- **read Chart hover** when any Chart.js tooltip exists), [overflow-rules.md](references/overflow-rules.md) (a chart exists), [hero-geometric.md](references/hero-geometric.md) (not copying the starter), [component-recipes.md](references/component-recipes.md) (KPI / finding cards / Recommendations grid).
+**If-needed:** [analytics-storytelling.md](references/analytics-storytelling.md) (analytics), [funnel-graph.md](references/funnel-graph.md) (3-stage conversion), [flow-graph.md](references/flow-graph.md) (units split into destinations, 2+ levels), [app-shell-patterns.md](references/app-shell-patterns.md) (shell), [chartjs-configs.md](references/chartjs-configs.md) (drawing Chart.js -- **read Chart hover** when any Chart.js tooltip exists), [overflow-rules.md](references/overflow-rules.md) (a chart exists), [hero-geometric.md](references/hero-geometric.md) (not copying the starter), [component-recipes.md](references/component-recipes.md) (KPI / finding cards / Recommendations grid / size + shift rows for A vs B causes).
 
 Recipes stay in references. Copy CSS from assets on disk.
 
@@ -76,7 +77,8 @@ Recipes stay in references. Copy CSS from assets on disk.
 8. **Artifact UI punctuation** -- in the HTML, `-` only (no em/en/`--`). This rule is **artifact UI only**. Chat / Slack drafts still use `--`. Keep `--` in CSS vars, JS, and SQL in `<pre>`.
 9. **Color valence** -- up-is-bad is never trust-blue. [color-valence.md](references/color-valence.md).
 10. **Skill self-update** -- if you change this skill, write **local and git in the same turn**: bump the three version stamps, run `scripts/ship.sh`, tell Eyal to resync in Willow. [MAINTAINING.md](MAINTAINING.md).
-11. **Copy budget** -- visible copy obeys the word caps in [Copy budget](#copy-budget-hard-caps); `python3 scripts/copy-check.py <file>` must exit 0 before the artifact is shown. Detail goes to info hover, not on screen.
+11. **Copy budget** -- visible copy obeys the word caps in [Copy budget](#copy-budget-hard-caps); `python3 scripts/copy-check.py <file>` must exit 0 before the artifact is shown. Detail goes to info hover, not on screen. Copy built in JS is invisible to file mode: pull the rendered strings and pass them through `--kind`.
+12. **Story over report on comparisons** -- an A vs B breakdown (reasons, comments, drivers, segments) shows the size of each cause and the change, not side-by-side shares. No p-values on screen: significance is a solid vs faded mark, the test lives in hover. [Comparisons](#comparisons-show-the-shift-not-the-report).
 
 ---
 
@@ -107,6 +109,7 @@ Run **when the skill is called**, before showing the file. Analytics vs shell is
 - [ ] Every tab panel is `<section class="view" id="view-<tab>">` (starter pattern), so each tab can be linted on its own
 - [ ] Tabs: Overview → drill-down(s) → Recommendations → Sampling → Methodology. Do not put actions on Overview. Sampling may be a **filter recap** (inclusion / exclusion / n remaining) -- still its own tab. Not a required session sampler. If a **session sampler table** exists: uuid is the User Manager link; conversation id is the conversation URL; no extra URL columns. [Sampling table](#sampling-table-ids-are-the-links)
 - [ ] One primary visual per question; chart type from the [chooser](#chart-chooser); title = finding in stakeholder English
+- [ ] A vs B breakdowns (reason chips, coded comments, drivers): size + shift rows, change in pp, solid / faded for chance, one example quote per cause, full A/B numbers in a closed collapse. No p column, no `p=` anywhere visible. [Comparisons](#comparisons-show-the-shift-not-the-report)
 - [ ] At most 3 insight bullets under the chart (outcome, not method). One short under-chart caveat only if skipping it would misread the number
 - [ ] Extra method / definitions / grain live in **hover info**, `*`, collapse, or Methodology. Every domain term, internal name, or metric definition on screen has an info hover
 - [ ] UI strings use `-` only; chat drafts may still use `--`
@@ -143,6 +146,7 @@ Run **when the skill is called**, before showing the file. Analytics vs shell is
 
 - [ ] Grep list below
 - [ ] **Run `python3 scripts/copy-check.py <file>`** -- every `FAIL` fixed, exit code 0, before the file is shown
+- [ ] **JS-built copy too.** Open the page, collect `.kpi-caption`, `.insight li`, `.action-reason` text from the DOM (every tab), pipe each kind through `copy-check.py --kind`. File mode passing says nothing about copy rendered from `DATA`
 - [ ] KPI row: any count ≥ 1000 still raw digits → missed `fmtNum`
 - [ ] Hero: bad-when-up in `--accent` blue → valence miss
 - [ ] Chart hover: overlay `afterDraw` + `fillRect` with no tooltip `external:` → fail. Metric-toggle hover ignores the pill, or Score omits one metric → fail
@@ -177,6 +181,8 @@ The reader is a stakeholder, not a domain owner. Visible copy is the **short ver
 | Scored / comparison row body | `.row-reason` | **20 words**, 1 sentence |
 | Insight bullet | `li` inside `.insight` | **18 words** |
 | KPI caption | `.kpi-caption` | **8 words** |
+
+Every capped surface also **fails on a p-value** (`p=0.08`, `p<0.05`). Say "beyond chance" or fade the mark; the number goes to hover.
 
 Run it before delivery:
 
@@ -273,6 +279,24 @@ It extracts `#view-recommendations`, skips rank badges, and scores the cards wit
 - **Invented proof is a fail, not a style note.** Every number in a title, reason, or footer must trace to the analysis. If it does not exist, the card does not ship with it -- there is no `[needs number]` state on a delivered artifact.
 
 When a flagged number is real and evidenced, `--allow-proof` clears that group. Only use it after checking each figure against the data, and say so in the delivery message.
+
+---
+
+## Comparisons: show the shift, not the report
+
+When the question is "why did X move between A and B" (reason chips, coded comments, drivers, segments), the screen answers two things, in this order: **how big is each cause**, and **what shifted**. A table with A share, B share and p columns makes the reader do that math. That's a report, not a read.
+
+- **Primary visual: size + shift rows.** One row per cause: name with one short example quote under it, a size bar (share with both groups together, `--accent`, magnitude only), and a diverging change bar (B minus A in pp) from a center line. Recipe: [component-recipes.md](references/component-recipes.md#size--shift-rows-ab-cause-comparison).
+- **Change color is valence.** A complaint that rises in B is `--warning`, one that falls is `--success`. Positive reasons flip. A catch-all bucket is `--ink-soft`.
+- **Significance is a mark, not a number.** Solid = beyond chance, faded (opacity 0.35) = could be chance. The legend says it in plain words, the test and threshold sit in the info hover. No p column, no `p=` in captions, bullets or card bodies: `copy-check.py` fails them.
+- **Sort by size**, catch-all last. When bases differ (chips per score group), group the rows under a header row.
+- **Size and change share one base.** Mix shift = B's share of its own comments minus A's share of its own. Name the base in the hover.
+- **The example quote stays on screen** (one line, ellipsis, full text in `title`). It's the fastest way to say what a cause means. No personal details.
+- **The read under it: at most 3 bullets** naming the biggest cause, the biggest real shift and the item to watch.
+- **Full numbers** (A n, B n, A share, B share, change) go in a closed `collapse-card` under the read. Still no p column.
+- **A/B tables that stay** (segments, days) keep the change column, mark beyond-chance changes bold in the valence color, fade the rest, and drop the p column.
+
+Title is the finding (`Users blame the hand-off, and no cause grew in B`), never the data name (`Comments by theme`).
 
 ---
 
@@ -460,6 +484,9 @@ Call `renderAll()` inside `setTheme()`.
 - Re-clicking an already-selected pill / tab / chip / filter retriggers `renderAll()`, chart destroy, or `rise`; `:active` scale on a control that is already `.active`
 - Dual-axis for TOR vs resolution; action list duplicated on Overview and Recommendations
 - Canvas Chart.js tooltip under `afterDraw` overlays (hover "behind" y-labels); one-string tooltip mixing TOR + Res + gap; metric-toggle hover that ignores the active pill
+- A vs B breakdown as a table of A share / B share / p (report, not read); p-values in captions, bullets, card bodies or table columns
+- Reason or theme tables with no size bar, no change, and no example quote; quotes dropped while the p column stays
+- Shipping on file-mode `copy-check.py` alone when captions and bullets are built in JS
 - Reading or depending on `eyal-visualization` v1 files
 
 ---
@@ -493,6 +520,8 @@ Call `renderAll()` inside `setTheme()`.
 | `.action-reason` / `.row-reason` | ≤20 words, 1 sentence each |
 | `li` inside `.insight` | ≤18 words each |
 | `.kpi-caption` | ≤8 words |
+| `fmtP(` / `p=` / `p<` / `<th>p</th>` / `>p</th>` outside `.elab-panel` | zero hits on the visible layer |
+| A vs B breakdown (chips, themes, drivers) | `.shift-grid` rows (size + change + quote), full numbers in a closed `collapse-card` |
 | domain term / internal name in visible copy | has an info hover, `*`, collapse, or Methodology row |
 | session sampler `uuid` / conversation id | cell text is the id; `href` is UM / conversation URL; zero extra URL columns |
 | Recommendations tab | after drill-downs, before Sampling; `.action-grid` not `.action-strip`; 1-6 cards; skip if no move |

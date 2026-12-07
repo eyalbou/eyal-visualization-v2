@@ -23,6 +23,7 @@ Pick by the **question**. Implementations live here, in [overflow-rules.md](over
 | Sequential conversion (eligible → viewed → submitted) | CSS column funnel. Not Chart.js, not Sankey |
 | Where units go: one whole splits into destinations, 2+ levels (sets, routes, outcomes) | SVG flow graph ([flow-graph.md](flow-graph.md)). Not Chart.js, no plugin. Tree only, children sum to parent |
 | Cross-population compare | KPI + trend chips + snap grid (not a grouped bar of 12 pops) |
+| Why did it move between A and B (reasons, comment themes, drivers) | Size + shift rows in CSS: size bar + diverging change bar + example quote, faded when it could be chance. Not a grouped A/B bar, not a share table with p. [Recipe](component-recipes.md#size--shift-rows-ab-cause-comparison) |
 | Density over calendar time | CSS heatmap. Accent ramp if magnitude-only; `--sev-*` if the cell is a bad-when-up rate |
 | Exact values / audit / many columns | Table (`fmtInt`). Collapse if long |
 | Volume + rate together over few categories | Combo (bars + line), dual axis. Disable datalabels on one series |

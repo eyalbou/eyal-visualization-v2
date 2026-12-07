@@ -109,6 +109,10 @@ N example rows (links + snippet)
 
 Do not rely on intent-only samplers when the story is about **drivers** -- invert the cross-tab.
 
+### A vs B drivers: shift over report
+
+When the driver question is "what changed between A and B", the primary visual is **size + shift rows**, not a table of A share, B share and p. Size = how big the cause is (both groups together). Change = B minus A in pp, valence colored, faded when it could be chance. One example quote per cause stays visible. P-values never reach the screen; full numbers sit in a closed collapse. Rules: [SKILL.md](../SKILL.md#comparisons-show-the-shift-not-the-report). Recipe: [component-recipes.md](component-recipes.md#size--shift-rows-ab-cause-comparison).
+
 ---
 
 ## Bar end labels + sort (mandatory)
@@ -179,6 +183,7 @@ Prose reads as speech, so it takes the compact form: "25.16K events, 67.96% of t
 - Insight that retells the bars; method in the insight (`we joined on msid`)
 - A second "recommended actions" list that duplicates the Recommendations grid
 - Verb-first actions on the Overview carousel; finding cards on Recommendations
+- A vs B reasons or themes as an A share / B share / p table; p-values anywhere on the visible layer
 
 ---
 

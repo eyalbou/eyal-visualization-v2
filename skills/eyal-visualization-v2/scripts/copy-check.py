@@ -27,6 +27,9 @@ That is Methodology content, not hero content.
   insight bullet   li inside .insight           18 words
   insight block    .insight with no li          54 words (3 bullets' worth)
   KPI caption      .kpi-caption / .kpi-detail    8 words
+
+Every surface also fails on a p-value (`p=0.08`, `p<0.05`). Significance on
+screen is a faded / solid mark or "beyond chance"; the number goes to hover.
 """
 
 import re
@@ -101,6 +104,11 @@ def chip_content_problem(text):
     return None
 
 
+# A p-value is evidence, not the read. It belongs in hover / a closed table;
+# the visible layer says "beyond chance" or fades the mark instead.
+P_VALUE_RE = re.compile(r"(?<![A-Za-z])p\s*(?:=|<=|>=|<|>|\u2264|\u2265)\s*0?\.\d", re.I)
+
+
 def count_words(text):
     return len([t for t in text.split() if re.search(r"[0-9A-Za-z]", t)])
 
@@ -135,6 +143,10 @@ def report(kind, label, text):
         if problem:
             ok = False
             note = problem
+
+    if P_VALUE_RE.search(text):
+        ok = False
+        note = "p-value on the visible layer (move to hover)"
 
     print("%-4s %-22s %3dw / %-4s %-20s %s" % (
         "PASS" if ok else "FAIL", label, words, budget, note, shorten(text)))
