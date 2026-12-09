@@ -404,3 +404,32 @@ function onBarClick(key) {
 ```
 
 Keep `SERIES_COLOR[pop]` stable across the toggle. See [color-valence.md](color-valence.md).
+
+## One-metric-at-a-time bucket chart
+
+Same buckets, several share metrics (share of users, of conversations, of tickets). A grouped bar of 3 series per bucket crowds the labels. Show **one metric at a time** with a pill toggle in the card header (`.card-header-row` + `.pop-toggle`).
+
+- Default pill = the metric the card title is about (title "...open only 22.8% of tickets" → Tickets).
+- One series. Bar color = that metric's valence color (users `--accent`, conversations `--accent-2`, tickets `--warning`). Every bar gets its label.
+- `card-sub` names the active metric and its total: `Share of tickets (224.27K tickets) by ...`.
+- Rescale y per metric: `max = Math.ceil(max(shares) / 10) * 10 + 10`. A fixed 70% axis flattens a 22% series.
+- The tooltip shows **every** metric for the hovered bucket plus any derived rate (ticket open rate). The toggle picks what is drawn, not what you can read.
+- Setter returns early on the active pill ([No motion on no-ops](../SKILL.md#no-motion-on-no-ops)); keep `role="tab"` + `aria-selected` in sync.
+
+```javascript
+const METRICS = {
+  users:   { label: "Share of users",         color: "--accent" },
+  convs:   { label: "Share of conversations", color: "--accent-2" },
+  tickets: { label: "Share of tickets",       color: "--warning" },
+};
+let metric = "tickets";
+toggle.querySelectorAll(".pop-btn").forEach((btn) => btn.addEventListener("click", () => {
+  if (btn.dataset.metric === metric) return;
+  metric = btn.dataset.metric;
+  toggle.querySelectorAll(".pop-btn").forEach((b) => {
+    b.classList.toggle("active", b === btn);
+    b.setAttribute("aria-selected", b === btn ? "true" : "false");
+  });
+  renderDist(); // one dataset: share(metric), backgroundColor cssVar(METRICS[metric].color)
+}));
+```

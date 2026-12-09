@@ -17,6 +17,7 @@ Pick by the **question**. Implementations live here, in [overflow-rules.md](over
 | Trend over continuous time | Smooth line `tension: 0.4`. Two series → dual-line + crosshair. 5+ series → small multiples |
 | Widget footer trend | Sparkline **only if dated**. Never under a histogram bucket |
 | Distribution / buckets / histogram | Vertical bar, `borderRadius: 12` |
+| Same buckets, 2-3 share metrics (users / conversations / tickets per bucket) | One metric at a time: vertical bar + pill toggle in the card header, bar in the metric's valence color, y max rescaled per metric, tooltip shows all metrics. Not a grouped bar of 3 series. [Recipe](state-patterns.md#one-metric-at-a-time-bucket-chart) |
 | Part-to-whole, 2-4 slices | Doughnut, total in center. **5+ slices or one slice >80%** → horizontal bar |
 | Mix + a second metric (mean, rate) | Stacked / 100% stacked bar with overlay tick. Not a fourth KPI. Not three charts of the same mix |
 | Ordered negative scale (mild → rage, TOR bands) | Stacked HTML bar, **rank** order, `--sev-*` |
