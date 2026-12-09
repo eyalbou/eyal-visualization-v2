@@ -21,8 +21,8 @@ Full validated set (live copy: `assets/analytics-starter.html`):
   --text-h3: 18px;
   --text-h2: 20px;
   --text-h1: 24px;
-  --text-kpi: 28px;
-  --text-kpi-hero: 32px;
+  --text-kpi: 33px;       /* KPI cards: content centered */
+  --text-kpi-hero: 38px;
   --text-hero-display: clamp(2.5rem, 6vw + 1rem, 4.75rem);
 
   --canvas: #F5F5F7;

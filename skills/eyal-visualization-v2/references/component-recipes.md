@@ -7,7 +7,8 @@ Typography tokens: [soft-ui-tokens.md](soft-ui-tokens.md) type scale.
 ```css
 .kpi-grid { grid-template-columns: 1fr 1fr 1.35fr; gap: 16px; }
 
-.kpi { position: relative; overflow: hidden; }
+.kpi { position: relative; overflow: hidden; text-align: center; }
+.kpi-value { font-size: var(--text-kpi); }
 .kpi::after {
   content: "";
   position: absolute;
@@ -32,6 +33,8 @@ Typography tokens: [soft-ui-tokens.md](soft-ui-tokens.md) type scale.
 }
 .kpi.hero.is-bad .kpi-value { color: var(--danger); }
 ```
+
+KPI card content (label, value, caption, trend chip) is **centered**. Values use `--text-kpi` 33px, hero `--text-kpi-hero` 38px. Do not shrink them back to 28 / 32.
 
 Top line and value color **must** use the same token. That token is `--accent` only when the hero is good-when-up or magnitude-only (analysed n, CSAT). **TOR / DSAT / dissatisfaction / rage share start as `.kpi.hero.is-bad`** -- do not copy `.kpi.hero` accent chrome and forget the class. Optional: `DATA` rows carry `direction: "worse" | "better" | "magnitude"` and `renderAll()` maps that onto `.is-bad`. Wash uses the matching `*-soft` at 8-12% opacity. Full rules: [color-valence.md](color-valence.md).
 

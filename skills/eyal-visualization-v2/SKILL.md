@@ -1,12 +1,12 @@
 ---
 name: eyal-visualization-v2
 description: Use when the user asks to "eyal visualize v2", "/eyal-visualize-v2", "soft UI dashboard", "build dashboard v2", "app shell dashboard", or wants the Soft UI system (full-page geometric hero, rounded cards, pill nav, trend chips). Self-contained -- do not read eyal-visualization v1. No decorative images. Defer to studio-data-visualization only for Wix branding.
-version: 0.19.0
+version: 0.20.0
 ---
 
 # Eyal Visualization v2 (Soft UI)
 
-**Skill version 0.19.0** -- same value as [VERSION](VERSION) and the YAML `version` above. To check you are current, compare your `VERSION` file against `VERSION` on `main` in `eyalbou/eyal-visualization-v2`. Older copy: pull the repo, or in Willow resync From GitHub.
+**Skill version 0.20.0** -- same value as [VERSION](VERSION) and the YAML `version` above. To check you are current, compare your `VERSION` file against `VERSION` on `main` in `eyalbou/eyal-visualization-v2`. Older copy: pull the repo, or in Willow resync From GitHub.
 
 Standalone skill. Geometric hero, ice canvas, white cards, pills, trend chips, optional app shell. Do **not** open `eyal-visualization` v1 files. Defer to `studio-data-visualization` only when the user asks for Wix branding.
 
@@ -25,6 +25,7 @@ This file plus `references/` and `assets/` is the full pack.
 | Funnel | CSS columns ([funnel-graph.md](references/funnel-graph.md)), not Chart.js funnel |
 | Flow / split | SVG tree flow ([flow-graph.md](references/flow-graph.md)) when one whole splits into destinations 2+ levels deep. Funnel answers "how many remain"; flow answers "where did they go". Default: click any stage to focus, at any depth (the next stage splits 100% of it); Esc / Back step up, double-click / Show all clear; labels are rates, counts in hover |
 | Hero KPI color | Valence token; bad-when-up is never trust-blue |
+| KPI cards | Content centered (label, value, caption, chip). Value `--text-kpi` 33px, hero `--text-kpi-hero` 38px |
 | Null sentinel | `-` |
 | Tab arc | Overview → drill-down(s) → **Recommendations** → Sampling → Methodology |
 | Sampling IDs | Session sampler: uuid cell = UM link; conversation id cell = conversation URL. Never a second URL column. [Sampling table](#sampling-table-ids-are-the-links) |
@@ -148,6 +149,7 @@ Run **when the skill is called**, before showing the file. Analytics vs shell is
 - [ ] **Run `python3 scripts/copy-check.py <file>`** -- every `FAIL` fixed, exit code 0, before the file is shown
 - [ ] **JS-built copy too.** Open the page, collect `.kpi-caption`, `.insight li`, `.action-reason` text from the DOM (every tab), pipe each kind through `copy-check.py --kind`. File mode passing says nothing about copy rendered from `DATA`
 - [ ] KPI row: any count ≥ 1000 still raw digits → missed `fmtNum`
+- [ ] KPI cards: content centered; value 33px / hero 38px (not 28 / 32)
 - [ ] Hero: bad-when-up in `--accent` blue → valence miss
 - [ ] Chart hover: overlay `afterDraw` + `fillRect` with no tooltip `external:` → fail. Metric-toggle hover ignores the pill, or Score omits one metric → fail
 - [ ] **Copy scan** (required): [Copy-scan pass](#copy-scan-pass)

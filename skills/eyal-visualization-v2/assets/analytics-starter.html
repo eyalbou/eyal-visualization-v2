@@ -27,8 +27,8 @@
       --text-h3: 18px;       /* emphasized inline values */
       --text-h2: 20px;       /* section titles */
       --text-h1: 24px;       /* page title */
-      --text-kpi: 28px;      /* standard KPI */
-      --text-kpi-hero: 32px; /* hero KPI */
+      --text-kpi: 33px;      /* standard KPI, centered in card */
+      --text-kpi-hero: 38px; /* hero KPI, centered in card */
       --text-hero-display: clamp(2.5rem, 6vw + 1rem, 4.75rem); /* Kokonut-style page hero only */
 
       /* v2 Soft UI tokens */
@@ -615,6 +615,7 @@
       box-shadow: var(--shadow-md);
       position: relative;
       overflow: hidden;
+      text-align: center;
       transition: transform 125ms ease, box-shadow 125ms ease;
       animation: rise 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
