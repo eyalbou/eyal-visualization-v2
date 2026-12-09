@@ -416,6 +416,30 @@ Same buckets, several share metrics (share of users, of conversations, of ticket
 - The tooltip shows **every** metric for the hovered bucket plus any derived rate (ticket open rate). The toggle picks what is drawn, not what you can read.
 - Setter returns early on the active pill ([No motion on no-ops](../SKILL.md#no-motion-on-no-ops)); keep `role="tab"` + `aria-selected` in sync.
 
+### Per bucket / Cumulative view toggle
+
+A second `.pop-toggle` next to the metric pills, both inside `.toggle-group` (`display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end`). Labels: **Per bucket** (default) and **Cumulative**. Never "non-cumulative".
+
+| View | Chart | Y axis | Labels | Tooltip |
+|------|-------|--------|--------|---------|
+| Per bucket | Bar, metric color | rescaled per metric, step 10 | `align: "end"` | every metric for the bucket + derived rate |
+| Cumulative | Line `fill: "origin"`, `tension: 0.3`, area = metric color at 0.18 alpha, 3px points | fixed 0-100%, step 20 | `align: "top"`, offset 6 | title "Up to N conversations", running share of every metric |
+
+- Running share = cumulative sum of the per-bucket shares in bucket order. The last point is 100%.
+- `card-sub` changes with the view: `Cumulative share of tickets (224.27K tickets) from users with up to N ...`.
+- Set `x.offset: true` so line points sit centered in the same slots as the bars. Without it, the first and last labels clip at the chart edge.
+- Keep the metric pill when the view changes, and the view when the metric changes. Each setter re-renders the one chart.
+
+```javascript
+const cum = view === "cumulative";
+const series = cum ? cumsum(share(metric)) : share(metric);
+const color = cssVar(METRICS[metric].color);
+const dataset = cum
+  ? { data: series, borderColor: color, backgroundColor: withAlpha(color, 0.18), fill: "origin", tension: 0.3, borderWidth: 2, pointRadius: 3, pointBackgroundColor: color }
+  : { data: series, backgroundColor: color, borderRadius: 6, maxBarThickness: 56 };
+// type: cum ? "line" : "bar"; y.max: cum ? 100 : Math.ceil(Math.max(...series) / 10) * 10 + 10
+```
+
 ```javascript
 const METRICS = {
   users:   { label: "Share of users",         color: "--accent" },
