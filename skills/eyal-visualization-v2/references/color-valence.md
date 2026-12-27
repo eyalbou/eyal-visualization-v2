@@ -205,3 +205,30 @@ Rules:
 - This does not replace `--sev-*` on heat bars or hero KPIs.
 
 See [SKILL.md Recommendations](../SKILL.md#recommendations-tab-action-grid) and [component-recipes.md](component-recipes.md#recommendations-action-grid).
+
+---
+
+## 10. Color per chart in a tab
+
+A tab where every chart has the same color is confusing to go through: the charts look like one measure repeated. Seen on a page where five charts on one tab were all sage.
+
+**Rule: a color answers "what is this chart about?". Different question = different color. Same measure = same color. One color never has two meanings in the same tab.**
+
+Pick by meaning, from the tokens already in the skill:
+
+| The bars show | Color |
+|---------------|-------|
+| The main measure of the page (use, after the change) | `--accent` |
+| Plain distribution or volume, a baseline, "unclear" or "other" | `--ink-soft` |
+| Something new or different (new question, new topic) | `--type-purple` |
+| Which topic, product, place or group | `--type-mint` |
+| A problem (up is worse) | `--warning`, or `--sev-*` when ordered |
+
+- Valence (sections 1 and 2) wins over this table.
+- **Categories with their own meaning are colored per row**, for example reasons: not solved = orange, new question = purple, unclear = gray. Bars that only rank the same thing stay one color.
+- A named series keeps its color on every chart (`Group B` is not gray on one chart and purple on the next).
+- `--accent` and `--type-purple` look alike side by side. When both are chart fills in one tab, use violet `#9333EA` (dark `#C084FC`) for the purple.
+- 3 to 5 colors per tab. Do not give a chart a random color only to make it look different.
+- Two colors side by side only when both bars use the same measure and the same base. Otherwise make two charts.
+- Put a one-line color key at the top of a tab with 3+ colors (`Blue = used the feature`).
+- Counts in the gutter use `--ink-soft` when the bar colors vary. Check every color in dark mode.

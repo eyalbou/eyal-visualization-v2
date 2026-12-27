@@ -1,12 +1,12 @@
 ---
 name: eyal-visualization-v2
 description: Use when the user asks to "eyal visualize v2", "/eyal-visualize-v2", "soft UI dashboard", "build dashboard v2", "app shell dashboard", or wants the Soft UI system (full-page geometric hero, rounded cards, pill nav, trend chips). Self-contained -- do not read eyal-visualization v1. No decorative images. Defer to studio-data-visualization only for Wix branding.
-version: 0.22.0
+version: 0.23.0
 ---
 
 # Eyal Visualization v2 (Soft UI)
 
-**Skill version 0.22.0** -- same value as [VERSION](VERSION) and the YAML `version` above. To check you are current, compare your `VERSION` file against `VERSION` on `main` in `eyalbou/eyal-visualization-v2`. Older copy: pull the repo, or in Willow resync From GitHub.
+**Skill version 0.23.0** -- same value as [VERSION](VERSION) and the YAML `version` above. To check you are current, compare your `VERSION` file against `VERSION` on `main` in `eyalbou/eyal-visualization-v2`. Older copy: pull the repo, or in Willow resync From GitHub.
 
 Standalone skill. Geometric hero, ice canvas, white cards, pills, trend chips, optional app shell. Do **not** open `eyal-visualization` v1 files. Defer to `studio-data-visualization` only when the user asks for Wix branding.
 
@@ -77,6 +77,7 @@ Recipes stay in references. Copy CSS from assets on disk.
 7. **Every displayed count goes through `fmtNum`**. Tables/tooltips: `fmtInt`. Rates: `fmtPct`. Never `toLocaleString()`.
 8. **Artifact UI punctuation** -- in the HTML, `-` only (no em/en/`--`). This rule is **artifact UI only**. Chat / Slack drafts still use `--`. Keep `--` in CSS vars, JS, and SQL in `<pre>`.
 9. **Color valence** -- up-is-bad is never trust-blue. [color-valence.md](references/color-valence.md).
+   **One tab, several colors** -- charts in the same tab that answer different questions never share one color. Each color has one meaning in the tab. [Color per chart](references/color-valence.md#10-color-per-chart-in-a-tab).
 10. **Skill self-update** -- if you change this skill, write **local and git in the same turn**: bump the three version stamps, run `scripts/ship.sh`, tell Eyal to resync in Willow. [MAINTAINING.md](MAINTAINING.md).
 11. **Copy budget** -- visible copy obeys the word caps in [Copy budget](#copy-budget-hard-caps); `python3 scripts/copy-check.py <file>` must exit 0 before the artifact is shown. Detail goes to info hover, not on screen. Copy built in JS is invisible to file mode: pull the rendered strings and pass them through `--kind`.
 12. **Story over report on comparisons** -- an A vs B breakdown (reasons, comments, drivers, segments) shows the size of each cause and the change, not side-by-side shares. No p-values on screen: significance is a solid vs faded mark, the test lives in hover. [Comparisons](#comparisons-show-the-shift-not-the-report).
@@ -131,6 +132,7 @@ Run **when the skill is called**, before showing the file. Analytics vs shell is
 - [ ] Split into destinations (sets, routes, outcomes, 2+ levels): SVG flow graph from `assets/flow-graph.html`. Tree only, children sum to parent, tone by meaning, bad leftover `warning` / `danger`, zero `[flow]` console warnings, `Example split` chip when numbers are illustrative. Focus mode on at every level: click a stage to focus, click a later stage to narrow, Esc / Back step up, double-click / Show all clear. Labels are rates (`fmtPct`), counts in hover (`fmtInt`), base named in the info hover. [flow-graph.md](references/flow-graph.md)
 - [ ] Chart ticks and datalabels **14px / 600**. Hide collisions; do not shrink to 11px. Funnel conversion chip stays the loudest number
 - [ ] Series colors **locked** across population toggles (same hex for SSA / SR / NS, or Cara vs Chatbot)
+- [ ] **Not every chart in a tab has the same color.** List the tab's charts and the question each answers: different question = different color, same measure = same color. Bars that are categories with their own meaning are colored per row. A short color key sits at the top of the tab. [Color per chart](references/color-valence.md#10-color-per-chart-in-a-tab)
 - [ ] Click a bar → filter the sibling chart that shares the grain. Two metrics with different baselines (TOR vs resolution) = **toggle**, never dual-axis. Hover follows the **active pill** (TOR hover = TOR; Res hover = Res; Score / mixed = both, each with its own gap). `label` returns a string array -- never one `TOR · Res · gap` line.
 - [ ] Chart hover sits **on top**: HTML `external` `#chart-tip` on `body` (`z-index: 9999`). Overlay plugins use `afterDatasetsDraw` with HTML tooltips, or `beforeTooltipDraw` if the tooltip stays on canvas. Never `afterDraw` + `fillRect` over a canvas tooltip. [chartjs-configs.md](references/chartjs-configs.md#chart-hover--tooltip-must-sit-on-top)
 - [ ] Horizontal driver / mix / gap bars: y-axis is `Name (n)` two-tone -- name in `--ink`, `()` in `--ink-soft`, count in the **subject color** (Cara `--cara` / `--cara-label` on dark) via `fmtNum`. Never the bar / winner fill. Not a single-color Chart.js tick string. Gutter plugin = `beforeTooltipDraw`.
@@ -482,6 +484,7 @@ Call `renderAll()` inside `setTheme()`.
 - Neon chatbot orange next to Cara blues; ice-300 funnel fills; two-tone funnel bars
 - Bad-when-up hero in `--accent` blue; two blues for mild vs frustrated; green for mild-bad
 - White type on `--sev-ok` / `--sev-lo` / `--sev-mid`; black type on `--sev-hi` / `--sev-max`
+- Every chart in a tab in one color (all blue, all sage): the reader cannot tell where one question ends and the next starts. Also wrong: random colors with no meaning, or one color with two meanings in the same tab
 - Shrinking chart labels to 11px; reminting series colors per population toggle
 - Chart.js grow / tween on population, theme, tab, or filter toggle (`animation` left on; `update()` without `'none'`)
 - Re-clicking an already-selected pill / tab / chip / filter retriggers `renderAll()`, chart destroy, or `rise`; `:active` scale on a control that is already `.active`
