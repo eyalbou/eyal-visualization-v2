@@ -101,6 +101,66 @@ Still animate when something **does** change: a new population, a real tab switc
 
 ---
 
+## Date window
+
+For interactive time exploration, pair keyboard-accessible range sliders with exact From / To dates and an All dates reset. Bind once above the tabs. No controls for a snapshot. `periods` is a complete calendar spine in order, including empty buckets, with inclusive ISO `YYYY-MM-DD` start and end in the report timezone. Pass daily buckets for day-level selection. With weekly or monthly data, disclose that inputs snap outward to whole buckets; never prorate totals.
+
+```html
+<fieldset id="windowPicker">
+  <legend>Reporting dates</legend>
+  <label>From <input type="date" required></label>
+  <label>To <input type="date" required></label>
+  <input type="range" aria-label="First period">
+  <input type="range" aria-label="Last period">
+  <button type="button">All dates</button>
+  <output aria-live="polite"></output>
+</fieldset>
+```
+
+```javascript
+function bindWindow(root, periods, onWindow, first = 0, last = periods.length - 1) {
+  const [from, to, left, right] = root.querySelectorAll("input");
+  const reset = root.querySelector("button");
+  const end = periods.length - 1;
+  root.hidden = end < 1;
+  if (end < 0) return onWindow([]);
+  let lo, hi;
+  function select(a, b) {
+    if (a < 0 || b > end || a > b) throw RangeError("Invalid period range");
+    const changed = a !== lo || b !== hi;
+    lo = a;
+    hi = b;
+    from.min = periods[0].start;
+    to.max = periods[end].end;
+    to.min = from.value = periods[lo].start;
+    from.max = to.value = periods[hi].end;
+    left.min = 0;
+    left.max = hi;
+    right.min = lo;
+    right.max = end;
+    left.value = lo;
+    right.value = hi;
+    left.setAttribute("aria-valuetext", from.value);
+    right.setAttribute("aria-valuetext", to.value);
+    reset.disabled = lo === 0 && hi === end;
+    root.querySelector("output").textContent = `${from.value} - ${to.value}`;
+    if (changed) onWindow(periods.slice(lo, hi + 1));
+  }
+  left.oninput = () => select(left.valueAsNumber, hi);
+  right.oninput = () => select(lo, right.valueAsNumber);
+  for (const date of [from, to]) date.onchange = () => {
+    if (!date.reportValidity()) return select(lo, hi);
+    const i = periods.findIndex(p => p.start <= date.value && date.value <= p.end);
+    if (i < 0) return select(lo, hi);
+    select(date === from ? i : lo, date === to ? i : hi);
+  };
+  reset.onclick = () => select(0, end);
+  select(first, last);
+}
+```
+
+Use `onWindow` to store the selected bounds in shared state, then render all dependent views once. The optional indices set an explicitly requested initial range. For asynchronous loads, ignore stale responses. Test both controls, a single bucket, no data and reset. Verify the [scope and movement](analytics-storytelling.md#scope-and-movement) rules and [sampler round trip](analytics-storytelling.md#evidence-drill-down).
+
 ## Filter chips (above chart)
 
 ```html
@@ -223,10 +283,12 @@ Inverted metrics (error rate): flip color logic -- lower is better.
 
 ## Theme toggle button
 
+Start with `<body class="dark">` before the first paint. The button names the theme it switches to.
+
 ```html
-<button class="btn-icon" id="themeBtn" type="button" aria-label="Toggle theme">
-  <i class="ph ph-moon" id="themeIcon"></i>
-  <span id="themeLabel">Dark mode</span>
+<button class="btn-icon" id="themeBtn" type="button">
+  <i class="ph ph-sun" id="themeIcon" aria-hidden="true"></i>
+  <span id="themeLabel">Light mode</span>
 </button>
 ```
 
@@ -238,6 +300,9 @@ function setTheme(dark) {
   document.getElementById("themeIcon").className = dark ? "ph ph-sun" : "ph ph-moon";
   renderAll(); // re-read CSS vars for Chart.js
 }
+document.getElementById("themeBtn").addEventListener("click", () => {
+  setTheme(!document.body.classList.contains("dark"));
+});
 ```
 
 Place in `.page-chrome` for analytics archetype.
@@ -411,7 +476,7 @@ Same buckets, several share metrics (share of users, of conversations, of ticket
 
 - Default pill = the metric the card title is about (title "...open only 22.8% of tickets" → Tickets).
 - One series. Bar color = that metric's valence color (users `--accent`, conversations `--accent-2`, tickets `--warning`). Every bar gets its label.
-- `card-sub` names the active metric and its total: `Share of tickets (224.27K tickets) by ...`.
+- `card-sub` names the active metric and its total: `Share of tickets (224.3K tickets) by ...`.
 - Rescale y per metric: `max = Math.ceil(max(shares) / 10) * 10 + 10`. A fixed 70% axis flattens a 22% series.
 - The tooltip shows **every** metric for the hovered bucket plus any derived rate (ticket open rate). The toggle picks what is drawn, not what you can read.
 - Setter returns early on the active pill ([No motion on no-ops](../SKILL.md#no-motion-on-no-ops)); keep `role="tab"` + `aria-selected` in sync.
@@ -426,7 +491,7 @@ A second `.pop-toggle` next to the metric pills, both inside `.toggle-group` (`d
 | Cumulative | Line `fill: "origin"`, `tension: 0.3`, area = metric color at 0.18 alpha, 3px points | fixed 0-100%, step 20 | `align: "top"`, offset 6 | title "Up to N conversations", running share of every metric |
 
 - Running share = cumulative sum of the per-bucket shares in bucket order. The last point is 100%.
-- `card-sub` changes with the view: `Cumulative share of tickets (224.27K tickets) from users with up to N ...`.
+- `card-sub` changes with the view: `Cumulative share of tickets (224.3K tickets) from users with up to N ...`.
 - Set `x.offset: true` so line points sit centered in the same slots as the bars. Without it, the first and last labels clip at the chart edge.
 - Keep the metric pill when the view changes, and the view when the metric changes. Each setter re-renders the one chart.
 

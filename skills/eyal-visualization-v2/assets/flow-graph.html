@@ -164,13 +164,13 @@
     }
   </style>
 </head>
-<body>
+<body class="dark">
   <div class="page-canvas" aria-hidden="true"></div>
   <main class="shell">
     <div class="page-chrome">
-      <button class="theme-button" id="themeBtn" type="button" aria-label="Switch to dark theme">
-        <i class="ph ph-moon" id="themeIcon"></i>
-        <span id="themeLabel">Dark</span>
+      <button class="theme-button" id="themeBtn" type="button" aria-label="Switch to light theme">
+        <i class="ph ph-sun" id="themeIcon" aria-hidden="true"></i>
+        <span id="themeLabel">Light mode</span>
       </button>
     </div>
 
@@ -202,9 +202,7 @@
       const sign = n < 0 ? "-" : "";
       const abs = Math.abs(n);
       if (Math.round(abs) < 1000) return sign + String(Math.round(abs));
-      const k = abs / 1e3;
-      const two = k.toFixed(2);
-      if (parseFloat(two) < 1000) return sign + (two.endsWith("0") ? k.toFixed(1) : two) + "K";
+      if (abs < 1e6) return sign + (Math.round(abs / 100) / 10).toFixed(1) + "K";
       return sign + (abs / 1e6).toFixed(2) + "M";
     }
     function fmtInt(val) {
@@ -217,10 +215,9 @@
       }
       return (val < 0 ? "-" : "") + out;
     }
-    function fmtPct(val, decimals) {
+    function fmtPct(val) {
       if (val == null || isNaN(val)) return "-";
-      const d = decimals == null ? 1 : decimals;
-      return Number(val).toFixed(d) + "%";
+      return Number(val).toFixed(1) + "%";
     }
     function fmtDate(iso) {
       const d = new Date(iso);
@@ -551,7 +548,7 @@
       document.getElementById("flowBack").hidden = v.path.length < 2;
       if (v.focus) document.getElementById("flowFocusText").textContent = "Showing " + path + ". Esc goes back a step, double-click shows all.";
       const status = v.pin ? "Pinned: " + v.pin.label + ". Press Esc to clear."
-        : v.focus ? "Showing " + path + ": " + fmtInt(v.focus.value) + " " + FLOW.unit + ". Click a later stage to narrow further."
+        : v.focus ? "Showing " + path + ": " + fmtNum(v.focus.value) + " " + FLOW.unit + ". Click a later stage to narrow further."
         : v.enabled ? "Click any stage to see only it." : "";
       document.getElementById("flowStatus").textContent = status;
       document.getElementById("flowInfo").textContent = v.focus
@@ -562,7 +559,7 @@
     function setTheme(dark) {
       if (document.body.classList.contains("dark") === dark) return;
       document.body.classList.toggle("dark", dark);
-      document.getElementById("themeLabel").textContent = dark ? "Light" : "Dark";
+      document.getElementById("themeLabel").textContent = dark ? "Light mode" : "Dark mode";
       document.getElementById("themeIcon").className = dark ? "ph ph-sun" : "ph ph-moon";
       document.getElementById("themeBtn").setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
     }

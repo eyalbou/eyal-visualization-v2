@@ -154,7 +154,7 @@ Hide in-bar type under ~8% width; callout instead. Color in-bar type with the ma
 
 When chart B is how a **segment of chart A** breaks (Dissatisfied → heat; TOR failures → reason), do not stack two sibling cards and hope the titles explain it.
 
-- Put a connector **between** the cards: elbow from the **midpoint of the parent segment** down, then into the **midpoint of the child chart**, with a Phosphor caret and one line that names the subset (`How those 2,561 break by heat`). Derive the count from `DATA` via `fmtInt`. Do not center the arrow on the page if the parent slice is not centered.
+- Put a connector **between** the cards: elbow from the **midpoint of the parent segment** down, then into the **midpoint of the child chart**, with a Phosphor caret and one line that names the subset (`How those 2.6K break by heat`). Derive the count from `DATA` via `fmtNum`. Do not center the arrow on the page if the parent slice is not centered.
 - Optional: a tick under the parent segment that B expands.
 - Static. No bounce. `prefers-reduced-motion` already forbids extra motion.
 - Caption uses `-`, never em/en/`--`.

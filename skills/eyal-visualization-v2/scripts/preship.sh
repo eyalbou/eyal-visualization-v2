@@ -8,4 +8,5 @@ python3 "$DIR/lint_recs.py" "$STARTER" > /dev/null || { python3 "$DIR/lint_recs.
 python3 "$DIR/lint_recs.py" "$STARTER" --id view-overview > /dev/null || { python3 "$DIR/lint_recs.py" "$STARTER" --id view-overview; exit 1; }
 FLOW="$DIR/../assets/flow-graph.html"
 python3 "$DIR/copy-check.py" "$FLOW" > /dev/null || { python3 "$DIR/copy-check.py" "$FLOW"; exit 1; }
-echo "preship: starter passes copy-check, lint_recs (recommendations + overview); flow-graph passes copy-check"
+node "$DIR/number-check.cjs" --starters "$STARTER" "$DIR/../assets/app-shell-starter.html" "$FLOW" "$DIR/../assets/funnel-graph.html"
+echo "preship: starter copy, recommendations, overview, flow copy, dark defaults, theme toggles and rendered numbers passed"

@@ -1,14 +1,14 @@
 ---
 name: eyal-visualization-v2
 description: Use when the user asks to "eyal visualize v2", "/eyal-visualize-v2", "soft UI dashboard", "build dashboard v2", "app shell dashboard", or wants the Soft UI system (full-page geometric hero, rounded cards, pill nav, trend chips). Self-contained -- do not read eyal-visualization v1. No decorative images. Defer to studio-data-visualization only for Wix branding.
-version: 0.23.0
+version: 0.26.0
 ---
 
 # Eyal Visualization v2 (Soft UI)
 
-**Skill version 0.23.0** -- same value as [VERSION](VERSION) and the YAML `version` above. To check you are current, compare your `VERSION` file against `VERSION` on `main` in `eyalbou/eyal-visualization-v2`. Older copy: pull the repo, or in Willow resync From GitHub.
+**Skill version 0.26.0** -- same value as [VERSION](VERSION) and the YAML `version` above. To check you are current, compare your `VERSION` file against `VERSION` on `main` in `eyalbou/eyal-visualization-v2`. Older copy: pull the repo, or in Willow resync From GitHub.
 
-Standalone skill. Geometric hero, ice canvas, white cards, pills, trend chips, optional app shell. Do **not** open `eyal-visualization` v1 files. Defer to `studio-data-visualization` only when the user asks for Wix branding.
+Standalone skill. Geometric hero, dark canvas, rounded cards, pills, trend chips, optional app shell. Do **not** open `eyal-visualization` v1 files. Defer to `studio-data-visualization` only when the user asks for Wix branding.
 
 If they already asked for v2 / Soft UI, do **not** re-ask which visual system.
 
@@ -20,6 +20,7 @@ This file plus `references/` and `assets/` is the full pack.
 
 | Topic | Rule |
 |-------|------|
+| Analysis | **Show the answer before the numbers table.** Make scope, comparison and finding clear without opening details. [Chart chooser](#chart-chooser) |
 | Fonts | `--font` everywhere; `--font-mono` only on `code` / `pre` |
 | Images | No decorative images; Phosphor icons |
 | Funnel | CSS columns ([funnel-graph.md](references/funnel-graph.md)), not Chart.js funnel |
@@ -60,7 +61,9 @@ Maps only if the question is geo.
 
 **Scaffold:** copy `assets/analytics-starter.html` or `assets/app-shell-starter.html` **from disk**. Do **not** Read the full HTML into context.
 
-**If-needed:** [analytics-storytelling.md](references/analytics-storytelling.md) (analytics), [funnel-graph.md](references/funnel-graph.md) (3-stage conversion), [flow-graph.md](references/flow-graph.md) (units split into destinations, 2+ levels), [app-shell-patterns.md](references/app-shell-patterns.md) (shell), [chartjs-configs.md](references/chartjs-configs.md) (drawing Chart.js -- **read Chart hover** when any Chart.js tooltip exists), [overflow-rules.md](references/overflow-rules.md) (a chart exists), [hero-geometric.md](references/hero-geometric.md) (not copying the starter), [component-recipes.md](references/component-recipes.md) (KPI / finding cards / Recommendations grid / size + shift rows for A vs B causes).
+**Analytics:** read [analytics-storytelling.md](references/analytics-storytelling.md) and the [question-to-chart choices](references/chartjs-configs.md#chart-chooser) before layout. For dated exploration use [range controls](references/state-patterns.md#date-window); for records use [evidence drill-down](references/analytics-storytelling.md#evidence-drill-down).
+
+**If-needed:** [funnel-graph.md](references/funnel-graph.md) (3-stage conversion), [flow-graph.md](references/flow-graph.md) (units split into destinations, 2+ levels), [app-shell-patterns.md](references/app-shell-patterns.md) (shell), [chartjs-configs.md](references/chartjs-configs.md) (drawing Chart.js -- **read Chart hover** when any Chart.js tooltip exists), [overflow-rules.md](references/overflow-rules.md) (a chart exists), [hero-geometric.md](references/hero-geometric.md) (not copying the starter), [component-recipes.md](references/component-recipes.md) (KPI / finding cards / Recommendations grid / size + shift rows for A vs B causes).
 
 Recipes stay in references. Copy CSS from assets on disk.
 
@@ -70,17 +73,17 @@ Recipes stay in references. Copy CSS from assets on disk.
 
 1. **No decorative images.** Icons: **Phosphor** default. Lucide only if the user asks.
 2. **Two font families, never more** -- `--font` + `--font-mono` on `<code>` / `<pre>` only. [Fonts](#fonts).
-3. **Light mode default** -- `body.dark` toggle (sibling of `:root`, not nested in it). Re-render Chart.js on theme change with animation off (checklist section 7).
+3. **Start every output in dark mode** unless the user explicitly asks for another theme. Use `<body class="dark">` with a Light mode toggle for reports, previews, app shells and Stash. Re-render Chart.js on theme change with animation off (checklist section 7).
 4. **Accent** -- if the user names a color, use it. If they do not, **use the default silently and build**: `--accent: #2563EB`, `--accent-2: #6366F1`. **Never ask which color.** Chart series, mesh, shapes, glow, and washes all derive from the tokens already in [soft-ui-tokens.md](references/soft-ui-tokens.md) -- do not invent a new palette. Valence and the 5-stop severity scale still win over accent ([constraint 9](#hard-constraints)). The [optional brand palette](#optional-brand-palette) is used only if the user asks for it by name.
 5. **Self-contained HTML** -- CDN only.
 6. **No fake sparklines** on histogram / cross-section snaps. Sparklines only for dated series.
-7. **Every displayed count goes through `fmtNum`**. Tables/tooltips: `fmtInt`. Rates: `fmtPct`. Never `toLocaleString()`.
+7. **Use the [number formatters](#number-formatting)** on every tab, including trend labels, total columns and collapsed rows. Never `toLocaleString()`.
 8. **Artifact UI punctuation** -- in the HTML, `-` only (no em/en/`--`). This rule is **artifact UI only**. Chat / Slack drafts still use `--`. Keep `--` in CSS vars, JS, and SQL in `<pre>`.
 9. **Color valence** -- up-is-bad is never trust-blue. [color-valence.md](references/color-valence.md).
    **One tab, several colors** -- charts in the same tab that answer different questions never share one color. Each color has one meaning in the tab. [Color per chart](references/color-valence.md#10-color-per-chart-in-a-tab).
 10. **Skill self-update** -- if you change this skill, write **local and git in the same turn**: bump the three version stamps, run `scripts/ship.sh`, tell Eyal to resync in Willow. [MAINTAINING.md](MAINTAINING.md).
 11. **Copy budget** -- visible copy obeys the word caps in [Copy budget](#copy-budget-hard-caps); `python3 scripts/copy-check.py <file>` must exit 0 before the artifact is shown. Detail goes to info hover, not on screen. Copy built in JS is invisible to file mode: pull the rendered strings and pass them through `--kind`.
-12. **Story over report on comparisons** -- an A vs B breakdown (reasons, comments, drivers, segments) shows the size of each cause and the change, not side-by-side shares. No p-values on screen: significance is a solid vs faded mark, the test lives in hover. [Comparisons](#comparisons-show-the-shift-not-the-report).
+12. **Visual first for every analytical question**, including drill-downs. Follow the [chart chooser](#chart-chooser). A/B drivers use [size + shift](#comparisons-show-the-shift-not-the-report). No p-values on screen.
 
 ---
 
@@ -97,7 +100,7 @@ Run **when the skill is called**, before showing the file. Analytics vs shell is
 ### 1. Scaffold
 
 - [ ] Copy `assets/analytics-starter.html` or `assets/app-shell-starter.html` (not a blank file)
-- [ ] Full-page `.page-canvas` + `.shell` z-index 1; theme toggle in `.page-chrome`
+- [ ] Full-page `.page-canvas` + `.shell` z-index 1; check dark first paint, then toggle to light and back in `.page-chrome`
 - [ ] Four DM Sans weights; no Axiforma `<link>`; `html, body` use `--font`; `code, pre` use `--font-mono`; form controls `font-family: inherit`; `Chart.defaults.font.family` matches `--font`
 
 ### 2. Story and copy (analytics only)
@@ -110,8 +113,9 @@ Run **when the skill is called**, before showing the file. Analytics vs shell is
 - [ ] **When a Recommendations tab exists, `python3 scripts/lint_recs.py <file>` exits 0** -- cards are static HTML in `#view-recommendations`, every number traces to the analysis. [De-slop the rec copy](#de-slop-the-rec-copy-required-when-this-tab-exists)
 - [ ] Every tab panel is `<section class="view" id="view-<tab>">` (starter pattern), so each tab can be linted on its own
 - [ ] Tabs: Overview → drill-down(s) → Recommendations → Sampling → Methodology. Do not put actions on Overview. Sampling may be a **filter recap** (inclusion / exclusion / n remaining) -- still its own tab. Not a required session sampler. If a **session sampler table** exists: uuid is the User Manager link; conversation id is the conversation URL; no extra URL columns. [Sampling table](#sampling-table-ids-are-the-links)
-- [ ] One primary visual per question; chart type from the [chooser](#chart-chooser); title = finding in stakeholder English
-- [ ] A vs B breakdowns (reason chips, coded comments, drivers): size + shift rows, change in pp, solid / faded for chance, one example quote per cause, full A/B numbers in a closed collapse. Row labels end with `(n)`, share / count headers end with `(base)`, group headers with `(group base)`. No p column, no `p=` anywhere visible. [Comparisons](#comparisons-show-the-shift-not-the-report)
+- [ ] Cover every table. Can the reader still tell how big, when, compared with what, and what the evidence supports? Check every analysis tab, not only Overview.
+- [ ] Test the [active scope](references/analytics-storytelling.md#scope-and-movement) on a narrower range and after reset. Where records exist, test subcategory → matching samples → Back. Verify dates, bases, totals, links and conclusions at each step.
+- [ ] A vs B breakdowns: [size + shift](#comparisons-show-the-shift-not-the-report), full numbers in a closed collapse.
 - [ ] At most 3 insight bullets under the chart (outcome, not method). One short under-chart caveat only if skipping it would misread the number
 - [ ] Extra method / definitions / grain live in **hover info**, `*`, collapse, or Methodology. Every domain term, internal name, or metric definition on screen has an info hover
 - [ ] UI strings use `-` only; chat drafts may still use `--`
@@ -120,7 +124,7 @@ Run **when the skill is called**, before showing the file. Analytics vs shell is
 
 - [ ] Baked `DATA`; buttons use `data-pop`; visible names from `.label`
 - [ ] Canonical `fmtNum` / `fmtInt` / `fmtPct`; null → `-` (never `--`)
-- [ ] KPIs/axes/prose → `fmtNum`; tables/tooltips → `fmtInt`; rates → `fmtPct`; movements → `pp`
+- [ ] Open secondary tables, including period rows. Check subtotals, column totals, rates and chart hover per [Number formatting](#number-formatting). Hidden content is outside the rendered gate.
 - [ ] SQL pointer on Methodology; footer shows `generated_at`
 
 ### 4. Color and charts
@@ -165,6 +169,7 @@ Run **when the skill is called**, before showing the file. Analytics vs shell is
 
 ### 8. Stash (unless already covered)
 
+- [ ] **Blocking before every publish or overwrite:** run `node scripts/number-check.cjs /absolute/path/to/index.html` from this skill on the exact final HTML. Require exit 0 and a PASS for that file. Missing script, dependency, browser, tab coverage, failed render or findings: stop, fix and rerun. Never substitute AI review, static grep or starter preship. Rerun after any edit. See [Number formatting](#number-formatting).
 - [ ] If the user did **not** already forbid sharing, say local-only, or give a Stash URL: publish the HTML with Stash MCP `stash__publish_artifact` (`slug` kebab-case, `files` with `index.html` UTF-8). Return `https://bo.wix.com/stash/<slug>/`. Do not set `anonymous`. Do not set `overwrite` unless they confirmed replace
 - [ ] Skip this step if they already said not to upload / keep it local / already published
 
@@ -228,7 +233,7 @@ Max **3 chips**, **≤4 words each**. A chip earns its place only if it changes 
 |---------|---------|
 | Population / scope | `Logged-in users` |
 | Window | `Jun 11 - Aug 20` |
-| Size | `6.4M accounts` |
+| Size | `6.40M accounts` |
 | Freshness | `Data through Aug 27` |
 | Status | `Test running` |
 
@@ -240,7 +245,7 @@ Max **3 chips**, **≤4 words each**. A chip earns its place only if it changes 
 
 Required on Overview **after** the stake chart. Not for app-shell. These set the ground and point at the drill-downs. They are **not** action items.
 
-**Title:** finding in stakeholder English (`Premium is 41% of TOR`). Not a verb (`Stop routing Premium`). Not a theme label (`UI grounding`).
+**Title:** finding in stakeholder English (`Premium is 41.0% of TOR`). Not a verb (`Stop routing Premium`). Not a theme label (`UI grounding`).
 
 **Reason:** one sentence, **≤20 words** ([Copy budget](#copy-budget-hard-caps)), 1-2 numbers. What to look at next, not what to build.
 
@@ -254,7 +259,7 @@ Do **not** put verb-first actions here. Actions live only on [Recommendations](#
 
 Label: **Recommendations**. Last analysis beat: after drill-downs, **before** Sampling and Methodology. Not for app-shell. Skip the whole tab if there is no recommended move -- do not invent cards, do not show an empty tab.
 
-**Title:** verb-first operative action (`Stop repeating a failed step`). Not a theme label (`UI grounding`). Not a finding (`Premium is 41% of TOR`).
+**Title:** verb-first operative action (`Stop repeating a failed step`). Not a theme label (`UI grounding`). Not a finding (`Premium is 41.0% of TOR`).
 
 **Reason:** why the research points here. **≤20 words, 1 sentence** ([Copy budget](#copy-budget-hard-caps)). One number, two only if the pair is the point. Stakeholder English. Not SQL, not classifier names, not the evidence chain -- `held to 4 because 54 fix commits sit against 55 feat commits across 118 merged PRs` is hover content.
 
@@ -262,7 +267,7 @@ Layout: **2 rows × 3 columns**, CSS grid, **no carousel**. 1-6 cards, recommend
 
 **Type color (this section only).** Blue primary, purple add, mint go, yellow wait/look (type, never a fill), red severe-only. Color the title keyword, footer, rank, and icon; `.action-reason` stays `--ink-soft`. Use 2 or 3 colors when that covers the grid. Palette table and rules: [color-valence.md section 9](references/color-valence.md#9-recommendations-type-palette-section-lock).
 
-**Footer** is a labeled line, not a bare number. `Cara 39% vs chatbot 56%`, not `39% / 56%`. `9.6% resolved`, not `9.6%`. `Offer 7.55K, route 3.24K`, not `7.55K vs 3.24K`.
+**Footer** is a labeled line, not a bare number. `Cara 39.0% vs chatbot 56.0%`, not `39.0% / 56.0%`. `9.6% resolved`, not `9.6%`. `Offer 7.6K, route 3.2K`, not `7.6K vs 3.2K`.
 
 Show **once** -- actions on this tab only. Do not duplicate on Overview.
 
@@ -290,16 +295,16 @@ When a flagged number is real and evidenced, `--allow-proof` clears that group. 
 
 When the question is "why did X move between A and B" (reason chips, coded comments, drivers, segments), the screen answers two things, in this order: **how big is each cause**, and **what shifted**. A table with A share, B share and p columns makes the reader do that math. That's a report, not a read.
 
-- **Primary visual: size + shift rows.** One row per cause: name with one short example quote under it, a size bar (share with both groups together, `--accent`, magnitude only), and a diverging change bar (B minus A in pp) from a center line. Recipe: [component-recipes.md](references/component-recipes.md#size--shift-rows-ab-cause-comparison).
+- **Primary visual: size + shift rows.** One row per cause: name, a size bar (share with both groups together, `--accent`, magnitude only), and a diverging change bar (B minus A in pp) from a center line. Recipe: [component-recipes.md](references/component-recipes.md#size--shift-rows-ab-cause-comparison).
 - **Change color is valence.** A complaint that rises in B is `--warning`, one that falls is `--success`. Positive reasons flip. A catch-all bucket is `--ink-soft`.
-- **Significance is a mark, not a number.** Solid = beyond chance, faded (opacity 0.35) = could be chance. The legend says it in plain words, the test and threshold sit in the info hover. No p column, no `p=` in captions, bullets or card bodies: `copy-check.py` fails them.
-- **Counts in brackets on every cause table.** Each row label ends with its own count, `Phone callback failed (103)`: the conversations (or picks) behind that cause, both groups together. Each column header that holds shares or counts ends with its base, `Share of comments (410)`, `A comments (194)`; the cause header carries the overall total. Group header rows carry the group base, `Okay scores (230)`. Brackets are `--ink-soft`, weight 400, `fmtInt`. Applies to size + shift rows and to the collapsed full-numbers table alike. Change columns (pp) get no bracket.
+- **Only encode significance when tested.** Solid = beyond chance, faded (opacity 0.35) = could be chance. Explain the marks in the legend and test in hover. Otherwise use uniform marks and label the comparison descriptive. No p column, no `p=` in captions, bullets or card bodies: `copy-check.py` fails them.
+- **Counts in brackets on every cause table.** Each row label ends with its own count, `Phone callback failed (103)`: the conversations (or picks) behind that cause, both groups together. Each column header that holds shares or counts ends with its base, `Share of comments (410)`, `A comments (194)`; the cause header carries the overall total. Group header rows carry the group base, `Okay scores (230)`. Brackets are `--ink-soft`, weight 400, `fmtNum`. Applies to size + shift rows and to the collapsed full-numbers table alike. Change columns (pp) get no bracket.
 - **Sort by size**, catch-all last. When bases differ (chips per score group), group the rows under a header row.
-- **Size and change share one base.** Mix shift = B's share of its own comments minus A's share of its own. Name the base in the hover.
-- **The example quote stays on screen** (one line, ellipsis, full text in `title`). It's the fastest way to say what a cause means. No personal details.
+- **Name the base on screen.** Size pools counts; shift compares each group's rate using the same eligibility rule. Show both group bases.
+- **Example if safe:** one short, redacted quote when available; otherwise omit it. [Evidence drill-down](references/analytics-storytelling.md#evidence-drill-down).
 - **The read under it: at most 3 bullets** naming the biggest cause, the biggest real shift and the item to watch.
 - **Full numbers** (A n, B n, A share, B share, change) go in a closed `collapse-card` under the read. Still no p column.
-- **A/B tables that stay** (segments, days) keep the change column, mark beyond-chance changes bold in the valence color, fade the rest, and drop the p column.
+- **Segments and days:** show gaps or dated lines first. A closed audit table may keep the change column and tested marks, never a p column.
 
 Title is the finding (`Users blame the hand-off, and no cause grew in B`), never the data name (`Comments by theme`).
 
@@ -344,12 +349,16 @@ Motion exists to show a **change**. If a click does not change the screen, the s
 
 ## Number formatting
 
+Run the rendered gate before delivery, including local previews. Requires Node 22+, Chrome and `npm install --prefix .check-deps --no-save --ignore-scripts playwright-core@1.66.0` from the skill root. Use trusted local dashboards only. The gate clicks starter tabs (`button[data-tab]` → `view-<key>` or `role=tab` with `aria-controls`). Mark async work `aria-busy="true"` until complete. Keep numeric tokens together in a text node. Mark ambiguous totals `data-total` (including custom table rows), count values `data-count`, standalone rate values `data-rate`, identifiers `data-id-value` and dates `<time>`. Table detail cells and tooltip counts may stay exact. Rates always take exactly one decimal, including table rates. Movements in pp are separate.
+
+The gate checks visible DOM and SVG text, not canvas pixels, hidden hover states, every filter combination or source accuracy. Verify those separately. Rounding 999,999 gives `1000.0K`; the source band changes at 1,000,000.
+
 Implement verbatim. Do not improvise.
 
 | Value | Rendering | Example |
 |-------|-----------|---------|
 | `< 1,000` | all digits, no separator | `42`, `543` |
-| `1,000` to `< 1,000,000` | `K` at one decimal, two only when the second is significant | `1.0K`, `17.1K`, `25.16K`, `999.99K` |
+| `1,000` to `< 1,000,000` | `K` at exactly one decimal | `1.0K`, `17.1K`, `25.2K`, `999.9K` |
 | `>= 1,000,000` | `M`, always two decimals | `1.25M`, `12.40M` |
 
 The `K` band never drops to zero decimals -- `26.0K`, not `26K`.
@@ -361,9 +370,7 @@ function fmtNum(val) {
   const sign = n < 0 ? "-" : "";
   const abs = Math.abs(n);
   if (Math.round(abs) < 1000) return sign + String(Math.round(abs));
-  const k = abs / 1e3;
-  const two = k.toFixed(2);
-  if (parseFloat(two) < 1000) return sign + (two.endsWith("0") ? k.toFixed(1) : two) + "K";
+  if (abs < 1e6) return sign + (Math.round(abs / 100) / 10).toFixed(1) + "K";
   return sign + (abs / 1e6).toFixed(2) + "M";
 }
 
@@ -378,19 +385,18 @@ function fmtInt(val) {
   return (val < 0 ? "-" : "") + out;
 }
 
-function fmtPct(val, decimals) {
+function fmtPct(val) {
   if (val == null || isNaN(val)) return "-";
-  const d = decimals == null ? 1 : decimals;
-  return Number(val).toFixed(d) + "%";
+  return Number(val).toFixed(1) + "%";
 }
 ```
 
 | Surface | Formatter |
 |---------|-----------|
-| KPI values, snap cards, hero numbers, axis ticks, bar end labels, insight prose | `fmtNum` |
-| Data tables, tooltips | `fmtInt` |
-| Rates | `fmtPct` |
-| Movements | `pp` |
+| Counts on KPIs, axes, marks, prose, all totals and bases (including trend rows, column totals, subtotals and footers) | `fmtNum` |
+| Individual detail counts in table cells and exact counts in tooltips | `fmtInt` |
+| Rates everywhere, including chart ticks, hover and tables | `fmtPct` (one decimal) |
+| Rate differences | signed `pp` from unrounded rates; count changes stay in counts |
 
 Numeric table columns: `font-variant-numeric: tabular-nums`. Null → `-`, never `--`.
 
@@ -409,6 +415,12 @@ Use **only when the user asks** for it by name; never offer it. It does not repl
 ---
 
 ## Chart chooser
+
+Start with the decision, not the columns returned by a query. On each analysis tab:
+
+1. **Scope:** show who, the selected dates or snapshot, the count and what the rate is out of.
+2. **Movement:** for a trend, plot all available periods within scope as a line, not three selected columns. For two observations show the gap. For a snapshot show a ranked comparison, distribution or single KPI. Never turn categories into time.
+3. **Conclusion:** title the visual with the supported finding. Name the baseline and size of the difference, or say when the comparison is unavailable. Keep exact numbers in closed details after the read. A table may lead for record lookup, sampling, an audit or an explicit table request.
 
 Pick by the **question**, not by habit. **Never:** pie, radar, Chart.js funnel / Sankey for a 3-stage survey drop, gauges, word clouds unless asked. A whole that splits into destinations 2+ levels deep ("where did the rows go") uses the SVG [flow graph](references/flow-graph.md) -- the one place a Sankey shape is allowed. Doughnut only at 2-4 slices. TOR vs resolution is a toggle, never dual-axis. Not every dashboard needs a funnel. Full question-to-chart table: [chartjs-configs.md](references/chartjs-configs.md#chart-chooser).
 
@@ -443,6 +455,8 @@ In-skill proofs: `assets/analytics-starter.html` (full tab arc), `assets/funnel-
 
 ## Dark mode
 
+Set the class in the HTML before scripts run. The toggle names the destination theme: sun for Light mode, moon for Dark mode. Keep the selected theme when switching tabs or filters. See [theme toggle](references/state-patterns.md#theme-toggle-button).
+
 Put overrides in a **`body.dark { }` rule that is a sibling of `:root`**. Nested `body.dark` inside `:root` is invalid.
 
 | Token | Light | Dark |
@@ -474,7 +488,7 @@ Call `renderAll()` inside `setTheme()`.
 - Sampler buried in Methodology; Methodology not last; Sampling skipped on analytics; Recommendations after Sampling
 - Verb-first actions on the Overview carousel; finding cards on Recommendations
 - Recommendations as a carousel; empty Recommendations tab; padding dummy cards to fill a 2×3
-- Yellow fill / row mark on Recommendations; bare-number footers (`39% / 56%`); red on Hold or a non-severe investigate; `#60d394` green as recs go (use mint); forcing 4-5 type colors when 2-3 cover it
+- Yellow fill / row mark on Recommendations; bare-number footers (`39.0% / 56.0%`); red on Hold or a non-severe investigate; `#60d394` green as recs go (use mint); forcing 4-5 type colors when 2-3 cover it
 - `Reccomendations` (misspelling) as the tab label
 - Session sampler: uuid or conversation id as plain text with a separate URL column; Listen/Open replacing the cid
 - Em/en/`--` punctuation in **artifact UI**
@@ -491,7 +505,7 @@ Call `renderAll()` inside `setTheme()`.
 - Dual-axis for TOR vs resolution; action list duplicated on Overview and Recommendations
 - Canvas Chart.js tooltip under `afterDraw` overlays (hover "behind" y-labels); one-string tooltip mixing TOR + Res + gap; metric-toggle hover that ignores the active pill
 - A vs B breakdown as a table of A share / B share / p (report, not read); p-values in captions, bullets, card bodies or table columns
-- Reason or theme tables with no size bar, no change, and no example quote; quotes dropped while the p column stays
+- Reason or theme tables as the analysis; implying movement from a snapshot; claims left over from another date range
 - Shipping on file-mode `copy-check.py` alone when captions and bullets are built in JS
 - Reading or depending on `eyal-visualization` v1 files
 
@@ -514,7 +528,7 @@ Call `renderAll()` inside `setTheme()`.
 | `Chart.defaults.font.family` | present, equal to `--font` |
 | `Chart.defaults.animation` | present, `false` |
 | `setPopulation` / `setTab` / `setMetric` / `setTheme` | early `return` when the value is already current; no `renderAll()` on that path |
-| `toFixed(1) + "K"` | zero hits |
+| `toFixed(1) + "K"` | only inside `fmtNum` |
 | `fmtNum` / `fmtInt` / `fmtPct` bodies | present; null sentinel `"-"` not `"--"` |
 | `—` `–` | zero hits |
 | ` -- ` in visible copy | zero hits (ignore `var(--token)` and SQL `--` in `<pre>`) |
@@ -527,7 +541,7 @@ Call `renderAll()` inside `setTheme()`.
 | `li` inside `.insight` | ≤18 words each |
 | `.kpi-caption` | ≤8 words |
 | `fmtP(` / `p=` / `p<` / `<th>p</th>` / `>p</th>` outside `.elab-panel` | zero hits on the visible layer |
-| A vs B breakdown (chips, themes, drivers) | `.shift-grid` rows (size + change + quote), full numbers in a closed `collapse-card` |
+| A vs B breakdown (chips, themes, drivers) | `.shift-grid` rows (size + change, safe example if available), full numbers in a closed `collapse-card` |
 | domain term / internal name in visible copy | has an info hover, `*`, collapse, or Methodology row |
 | session sampler `uuid` / conversation id | cell text is the id; `href` is UM / conversation URL; zero extra URL columns |
 | Recommendations tab | after drill-downs, before Sampling; `.action-grid` not `.action-strip`; 1-6 cards; skip if no move |

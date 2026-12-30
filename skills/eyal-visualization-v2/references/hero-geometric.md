@@ -7,7 +7,7 @@ Kokonut UI "Shape Landing Hero" adapted for **self-contained HTML dashboards** (
 Geometric background covers the **entire document**, not a hero card:
 
 ```html
-<body>
+<body class="dark">
   <div class="page-canvas" aria-hidden="true">
     <div class="page-canvas__mesh"></div>
     <div class="hero-shape hero-shape--1"></div>
@@ -81,7 +81,7 @@ Bad (slogan): `Finding the sub-text of our users.`
 
 ### Chips under the subtitle (`.badge` row)
 
-Max **3 chips**, **≤4 words each**. Allowed: population / scope (`Logged-in users`), window (`Jun 11 - Aug 20`), size (`6.4M accounts`), freshness (`Data through Aug 27`), status (`Test running`).
+Max **3 chips**, **≤4 words each**. Allowed: population / scope (`Logged-in users`), window (`Jun 11 - Aug 20`), size (`6.40M accounts`), freshness (`Data through Aug 27`), status (`Test running`).
 
 **Never:** pipeline or job names, tool and connector names, table names, commit hashes, run IDs, model names, second-level timestamps, or a `·`-joined stack of them. `XMLA · vizion-platform a7bbfca8 · Trino` and `Verified live 2026-08-26 and 2026-08-27` are failures. The eyebrow `.hero-badge` follows the same 4-word cap.
 

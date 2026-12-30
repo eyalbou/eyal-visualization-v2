@@ -108,7 +108,7 @@ Toggle `.open` on click; close on outside click. Use on KPI labels and section h
 
 ## Driver deep-dive block (RCA)
 
-Per top driver: headline + share, initiators table, 5 `example-conv` rows with Chatbot links + reasoning snippet.
+Per top driver: headline + share, ranked initiator bars, then [matching evidence](analytics-storytelling.md#evidence-drill-down). Keep lookup rows in Sampling.
 
 ## Size + shift rows (A/B cause comparison)
 
@@ -173,14 +173,14 @@ function shiftTone(x) {
   if (x.polarity === "neutral") return "neutral";
   return (x.shift > 0) === (x.polarity === "bad") ? "worse" : "better";
 }
-const cnt = (n) => n == null ? "" : ` <span class="cnt">(${fmtInt(n)})</span>`;
+const cnt = (n) => n == null ? "" : ` <span class="cnt">(${fmtNum(n)})</span>`;
 // groups: [{ title?, total?, items: [...] }]; total: base for the headers
 function shiftRows(groups, sizeHead, nameHead, total) {
   const all = groups.flatMap((g) => g.items);
   const maxShift = Math.max(5, ...all.map((x) => Math.abs(x.shift)));   // floor 5pp so noise stays small
   const maxShare = Math.max(...all.map((x) => x.share));
   const row = (x) => {
-    const w = 50 * Math.abs(x.shift) / maxShift, chance = x.real ? "" : "is-chance";
+    const w = 50 * Math.abs(x.shift) / maxShift, chance = x.real === false ? "is-chance" : "";
     const pos = x.shift >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
     return `<div><div class="shift-name">${escHtml(x.name)}${cnt(x.a + x.b)}</div>${x.quote ? `<div class="shift-quote" title="${escHtml(x.quote)}">\u201C${escHtml(x.quote)}\u201D</div>` : ""}</div>
       <div class="size-cell"><div class="size-track"><div class="size-fill" style="width:${100 * x.share / maxShare}%"></div></div><span>${fmtPct(x.share)}</span></div>
@@ -191,7 +191,7 @@ function shiftRows(groups, sizeHead, nameHead, total) {
 }
 ```
 
-The info hover on the card title carries the method: what the size base is, how change is computed, the test and threshold behind solid vs faded, and that quotes have no personal details. The closed table holds A n, B n, A share, B share and change. No p column there either.
+Only pass comparable groups with valid bases and redacted quotes. Show the two bases beside the chart. If no test was run, omit `real` and the chance legend and label the comparison descriptive. The info hover explains calculation and any test. The closed table holds A n, B n, A share, B share and change. No p column there either.
 
 **Bracketed totals, both places.** Row label: `Cause (a + b)`. Headers: cause and share headers get the overall base, count headers get their group base (`A comments (194)`, `B comments (216)`), group header rows get the group base (`Okay scores (230)`). Change columns get none. Same `cnt()` helper in the collapsed table:
 
@@ -205,8 +205,8 @@ items.map((x) => `<tr><td>${escHtml(x.name)}${cnt(x.a + x.b)}</td>...`)
 ## Trend Chip (cross-population, not time series)
 
 ```html
-<span class="trend-chip up">
-  <i class="ph ph-trend-up"></i>
+<span class="trend-chip neutral">
+  <i class="ph ph-scales" aria-hidden="true"></i>
   +7.44pp vs Priority + Studio
 </span>
 ```
@@ -221,7 +221,6 @@ items.map((x) => `<tr><td>${escHtml(x.name)}${cnt(x.a + x.b)}</td>...`)
   padding: 4px 10px;
   border-radius: var(--radius-pill);
 }
-.trend-chip.up { color: var(--success); background: var(--success-soft); }
 .trend-chip.neutral { color: var(--ink-soft); background: var(--canvas-deep); }
 .trend-chip.better { color: var(--success); background: var(--success-soft); }
 .trend-chip.worse { color: var(--danger); background: var(--danger-soft); }
@@ -245,7 +244,7 @@ Full layout, tokens, copy, CSS, and JS: [funnel-graph.md](funnel-graph.md). Self
 
 Required on Overview **after** the stake chart. Not for app-shell. Stake + what to look at on the next tabs. **Not** actions.
 
-**Title:** finding (`Premium is 41% of TOR`). Not a verb (`Stop routing Premium`).
+**Title:** finding (`Premium is 41.0% of TOR`). Not a verb (`Stop routing Premium`).
 
 **Reason:** **≤20 words, 1 sentence** ([Copy budget](../SKILL.md#copy-budget-hard-caps)), 1-2 numbers.
 
@@ -280,7 +279,7 @@ Layout: `.action-grid` -- **3 columns**, 16px gap, **no carousel**. 1-6 cards, r
 ```javascript
 actions: [
   { rank: 1, title: "Stop repeating a failed step", n: 193, agree: 0.92,
-    reason: (a) => fmtInt(a.n) + " sessions, " + fmtPct(a.agree * 100, 0) + " agreement - cheapest P0." }
+    reason: (a) => fmtNum(a.n) + " sessions, " + fmtPct(a.agree * 100) + " agreement - cheapest P0." }
 ]
 ```
 

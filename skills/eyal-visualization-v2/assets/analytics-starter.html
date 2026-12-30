@@ -661,10 +661,6 @@
       border-radius: var(--radius-pill);
       margin-top: 12px;
     }
-    .trend-chip.up {
-      color: var(--success);
-      background: var(--success-soft);
-    }
     .trend-chip.neutral {
       color: var(--ink-soft);
       background: var(--canvas-deep);
@@ -746,6 +742,20 @@
 
     .chart-wrap { height: 340px; position: relative; }
 
+    .collapse-card { margin-top: 20px; color: var(--ink); }
+    .collapse-card summary { cursor: pointer; font-weight: 600; }
+    .collapse-card summary:hover { color: var(--accent); }
+    .collapse-card table {
+      width: 100%;
+      margin-top: 12px;
+      font-size: var(--text-sm);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      border-collapse: collapse;
+    }
+    .collapse-card :is(th, td) { padding: 8px 4px; border-bottom: 1px solid var(--border); }
+    .collapse-card tr > :first-child { text-align: left; }
+
     .chart-caption {
       font-size: var(--text-xs);
       color: var(--ink-soft);
@@ -786,14 +796,17 @@
 
     .snap-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
       gap: 12px;
       margin-bottom: 40px;
     }
-    @media (max-width: 1000px) { .snap-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 560px) { .snap-grid { grid-template-columns: 1fr; } }
 
     .snap-card {
+      display: grid;
+      grid-template-columns: 220px 1fr 220px;
+      gap: 16px;
+      align-items: center;
+      text-align: left;
+      color: var(--ink);
       background: var(--surface);
       border: none;
       border-radius: var(--radius-lg);
@@ -805,6 +818,10 @@
       animation: rise 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
       cursor: pointer;
     }
+    .snap-track { background: var(--canvas-deep); border-radius: var(--radius-pill); }
+    .snap-track span { display: block; background: var(--accent); height: 12px; border-radius: inherit; }
+    .snap-card .trend-chip { margin: 0; justify-self: start; }
+    @media (max-width: 840px) { .snap-card { grid-template-columns: 1fr; gap: 8px; } }
 
     .snap-card::after {
       content: "";
@@ -1039,7 +1056,7 @@
     }
   </style>
 </head>
-<body>
+<body class="dark">
   <div class="page-canvas" aria-hidden="true">
     <div class="page-canvas__mesh"></div>
     <div class="hero-shape hero-shape--1"></div>
@@ -1051,9 +1068,9 @@
   </div>
 
   <div class="page-chrome">
-    <button class="btn-icon" id="themeBtn" type="button" aria-label="Toggle theme">
-      <i class="ph ph-moon" id="themeIcon" aria-hidden="true"></i>
-      <span id="themeLabel">Dark mode</span>
+    <button class="btn-icon" id="themeBtn" type="button">
+      <i class="ph ph-sun" id="themeIcon" aria-hidden="true"></i>
+      <span id="themeLabel">Light mode</span>
     </button>
   </div>
 
@@ -1080,7 +1097,7 @@
           </span>
           <span class="badge">
             <i class="ph ph-clock" aria-hidden="true"></i>
-            Exposed since Jun 11
+            Example snapshot
           </span>
         </div>
       </div>
@@ -1111,19 +1128,27 @@
 
       <div class="card">
         <div class="card-header-row">
-          <h2 class="card-title" style="margin:0">Sites per account</h2>
+          <h2 class="card-title" id="chartFinding" style="margin:0"></h2>
           <div class="pop-toggle" id="popToggleHist" role="tablist" aria-label="Histogram population"></div>
         </div>
         <div id="chartHoverDetail" class="chart-hover-detail muted">Hover a bar to see account count and share of population</div>
         <div class="chart-wrap">
-          <canvas id="histChart"></canvas>
+          <canvas id="histChart" role="img" aria-labelledby="chartFinding" aria-describedby="chartCaption"></canvas>
         </div>
         <p class="chart-caption" id="chartCaption"></p>
+        <details class="collapse-card">
+          <summary>Counts and shares by site count</summary>
+          <table aria-label="Accounts by number of sites">
+            <thead><tr><th scope="col">Sites</th><th scope="col">Accounts</th><th scope="col">Share</th></tr></thead>
+            <tbody id="bucketDetails"></tbody>
+            <tfoot id="bucketTotal"></tfoot>
+          </table>
+        </details>
       </div>
 
       <!-- Finding cards: a finding, not a verb. Static HTML so copy-check.py can read .action-reason. -->
       <div class="strip-head">
-        <h2 class="section-label">What stands out</h2>
+        <h2 class="section-label">Across all populations</h2>
         <div class="strip-arrows">
           <button class="strip-arrow" type="button" data-strip="-1" aria-label="Previous finding"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
           <button class="strip-arrow" type="button" data-strip="1" aria-label="Next finding"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
@@ -1133,14 +1158,14 @@
         <article class="action-card is-blue">
           <div class="action-rank">01</div>
           <h3>The test group is the <span class="topic">most multi-site</span></h3>
-          <p class="action-reason">Multi-site accounts are 7.71% of the exposed cohort and 0.27% of Priority + Studio.</p>
-          <div class="action-foot">Exposed 7.71% vs baseline 0.27%</div>
+          <p class="action-reason">Multi-site accounts are 7.7% of the exposed cohort and 0.3% of Priority + Studio.</p>
+          <div class="action-foot">Exposed 7.7% vs baseline 0.3%</div>
         </article>
         <article class="action-card is-blue">
           <div class="action-rank">02</div>
           <h3>Chatbot users skew <span class="topic">multi-site</span></h3>
-          <p class="action-reason">Adding the chatbot filter lifts the multi-site share from 0.27% to 2.40%.</p>
-          <div class="action-foot">Active v3 + chatbot 2.40%</div>
+          <p class="action-reason">Multi-site accounts make up 2.4% of chatbot users in Priority + Studio, versus 0.3% overall in that population.</p>
+          <div class="action-foot">Priority + Studio with chatbot 2.4%</div>
         </article>
         <article class="action-card is-blue">
           <div class="action-rank">03</div>
@@ -1152,7 +1177,8 @@
     </section>
 
     <section class="view" id="view-populations" role="tabpanel" aria-label="Populations">
-      <h2 class="snap-section-label">All populations at a glance</h2>
+      <h2 class="snap-section-label">Exposed accounts have the highest share with 100+ sites</h2>
+      <p class="pop-subtitle">Share within each population. Select a group to see its site counts on Overview.</p>
       <div class="snap-grid" id="snapGrid"></div>
     </section>
 
@@ -1165,7 +1191,7 @@
           <div class="action-rank">01</div>
           <h3><span class="topic">Report</span> the test per account</h3>
           <p class="action-reason">The exposed cohort is far more multi-site than the baseline, so per-site rates would overweight a few accounts.</p>
-          <div class="action-foot">Exposed 7.71% vs baseline 0.27%</div>
+          <div class="action-foot">Exposed 7.7% vs baseline 0.3%</div>
         </article>
         <article class="action-card is-mint">
           <div class="action-rank">02</div>
@@ -1219,8 +1245,8 @@
         active_groups_v3: {
           label: "Priority + Studio",
           subtitle:
-            "Petri Active Groups union (studio + enterprise + target partners) -- priority + studio population, no chatbot filter",
-          total: { accounts: 6448159, plus100: 17248, pct: 0.27 },
+            "Priority and Studio accounts, with or without chatbot use",
+          total: { accounts: 6448159, plus100: 17248 },
           histogram: [
             { bucket: "0", accounts: 2055295 },
             { bucket: "1-9", accounts: 3687770 },
@@ -1234,8 +1260,8 @@
         chatbot_all: {
           label: "Entered chatbot",
           subtitle:
-            "All accounts with any started AI chatbot conversation (all-time) -- not filtered to active groups",
-          total: { accounts: 1949516, plus100: 8981, pct: 0.46 },
+            "All accounts that ever started a chatbot conversation",
+          total: { accounts: 1949516, plus100: 8981 },
           histogram: [
             { bucket: "0", accounts: 218444 },
             { bucket: "1-9", accounts: 1439197 },
@@ -1247,10 +1273,10 @@
           ],
         },
         active_groups_chatbot: {
-          label: "Active v3 + chatbot",
+          label: "Priority + Studio with chatbot",
           subtitle:
-            "Petri Active Groups INNER JOIN chatbot_conversations_acc (all-time started AI chat)",
-          total: { accounts: 347336, plus100: 8321, pct: 2.4 },
+            "Priority and Studio accounts that started a chatbot conversation",
+          total: { accounts: 347336, plus100: 8321 },
           histogram: [
             { bucket: "0", accounts: 21156 },
             { bucket: "1-9", accounts: 170257 },
@@ -1264,8 +1290,8 @@
         exposed: {
           label: "Exposed",
           subtitle:
-            "Quix exposed_users -- v3 flags, experiment 5073656 since 2026-06-11 08:00 UTC",
-          total: { accounts: 3400, plus100: 262, pct: 7.71 },
+            "Accounts exposed to the experiment",
+          total: { accounts: 3400, plus100: 262 },
           histogram: [
             { bucket: "0", accounts: 221 },
             { bucket: "1-9", accounts: 1361 },
@@ -1283,30 +1309,28 @@
     let currentPop = "exposed";
     let histChart = null;
 
-    function trendVsBaseline(popKey) {
-      const base = DATA.populations[BASELINE_KEY].total.pct;
-      const cur = DATA.populations[popKey].total.pct;
-      const diff = cur - base;
-      if (popKey === BASELINE_KEY) {
-        return { label: "Baseline population", cls: "neutral", icon: "ph-minus" };
-      }
-      return {
-        label: "+" + diff.toFixed(2) + "pp vs " + DATA.populations[BASELINE_KEY].label,
-        cls: "up",
-        icon: "ph-trend-up",
-      };
+    // A snapshot compares groups, not dates. Compute gaps before rounding.
+    function groupRate(key) {
+      const { accounts, plus100 } = DATA.populations[key].total;
+      return bucketPct(plus100, accounts);
     }
 
-    /* Compact scale: all digits under 1K, K at 1-2 decimals, M at two decimals. */
+    function gapLabel(key) {
+      if (key === BASELINE_KEY) return "Baseline population";
+      const rate = groupRate(key), base = groupRate(BASELINE_KEY);
+      if (rate == null || base == null) return "No comparison";
+      const diff = rate - base;
+      return (diff > 0 ? "+" : "") + diff.toFixed(2) + "pp vs " + DATA.populations[BASELINE_KEY].label;
+    }
+
+    /* Compact scale: all digits under 1K, K at one decimal, M at two decimals. */
     function fmtNum(val) {
       if (val == null || isNaN(val)) return "-";
       const n = Number(val);
       const sign = n < 0 ? "-" : "";
       const abs = Math.abs(n);
       if (Math.round(abs) < 1000) return sign + String(Math.round(abs));
-      const k = abs / 1e3;
-      const two = k.toFixed(2);
-      if (parseFloat(two) < 1000) return sign + (two.endsWith("0") ? k.toFixed(1) : two) + "K";
+      if (abs < 1e6) return sign + (Math.round(abs / 100) / 10).toFixed(1) + "K";
       return sign + (abs / 1e6).toFixed(2) + "M";
     }
 
@@ -1322,9 +1346,9 @@
       return (val < 0 ? "-" : "") + out;
     }
 
-    function fmtPct(val, decimals) {
+    function fmtPct(val) {
       if (val == null || isNaN(val)) return "-";
-      return val.toFixed(decimals == null ? 1 : decimals) + "%";
+      return Number(val).toFixed(1) + "%";
     }
 
     function fmtDate(iso) {
@@ -1337,7 +1361,7 @@
     }
 
     function bucketPct(accounts, total) {
-      return (accounts / total) * 100;
+      return accounts != null && total > 0 ? (accounts / total) * 100 : null;
     }
 
     function isHighlightBucket(bucket) {
@@ -1388,12 +1412,11 @@
       el.className = "chart-hover-detail";
       el.textContent =
         bucket + " sites: " + fmtNum(accountCount) + " accounts" +
-        " (" + fmtPct(pct, 1) + " of " + fmtNum(populationTotal) + " " + popLabel.toLowerCase() + ")";
+        " (" + fmtPct(pct) + " of " + fmtNum(populationTotal) + " " + popLabel.toLowerCase() + ")";
     }
 
     function renderKpis() {
       const pop = getPop();
-      const trend = trendVsBaseline(currentPop);
       document.getElementById("kpiGrid").innerHTML = `
         <div class="kpi">
           <div class="kpi-label">Accounts</div>
@@ -1407,19 +1430,16 @@
         </div>
         <div class="kpi hero">
           <div class="kpi-label">% with 100+</div>
-          <div class="kpi-value">${fmtPct(pop.total.pct, 2)}</div>
+          <div class="kpi-value">${fmtPct(groupRate(currentPop))}</div>
           <div class="kpi-detail">of ${pop.label.toLowerCase()}</div>
-          <span class="trend-chip ${trend.cls}">
-            <i class="ph ${trend.icon}" aria-hidden="true"></i>
-            ${trend.label}
-          </span>
+          <span class="trend-chip neutral">${gapLabel(currentPop)}</span>
         </div>
       `;
     }
 
     function barColors(labels) {
-      const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#c45c26";
-      const accent2 = getComputedStyle(document.documentElement).getPropertyValue("--accent-2").trim() || "#2a6b5a";
+      const accent = getComputedStyle(document.body).getPropertyValue("--accent").trim();
+      const accent2 = getComputedStyle(document.body).getPropertyValue("--accent-2").trim();
       return labels.map((b) => (isHighlightBucket(b) ? accent + "e6" : accent2 + "99"));
     }
 
@@ -1437,8 +1457,8 @@
       const bgColors = barColors(labels);
       const hoverColors = labels.map((b) =>
         isHighlightBucket(b)
-          ? getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()
-          : getComputedStyle(document.documentElement).getPropertyValue("--accent-2").trim()
+          ? getComputedStyle(document.body).getPropertyValue("--accent").trim()
+          : getComputedStyle(document.body).getPropertyValue("--accent-2").trim()
       );
 
       if (histChart) histChart.destroy();
@@ -1480,7 +1500,7 @@
               clamp: true,
               clip: false,
               display: (ctx) => ctx.dataset.data[ctx.dataIndex] >= 1,
-              formatter: (v) => fmtPct(v, 1),
+              formatter: (v) => fmtPct(v),
               font: { family: FONT_FAMILY, size: 14, weight: 600 },
               color: fg,
             },
@@ -1500,8 +1520,8 @@
                 label(ctx) {
                   const i = ctx.dataIndex;
                   return [
-                    fmtNum(accounts[i]) + " accounts",
-                    fmtPct(pcts[i], 1) + " of population (" + fmtNum(total) + " total)",
+                    fmtInt(accounts[i]) + " accounts",
+                    fmtPct(pcts[i]) + " of population (" + fmtInt(total) + " total)",
                   ];
                 },
               },
@@ -1531,7 +1551,7 @@
               ticks: {
                 color: muted,
                 font: { family: FONT_FAMILY, size: 14, weight: "600" },
-                callback: (v) => fmtPct(v, 0),
+                callback: (v) => fmtPct(v),
               },
               grid: { color: isDark ? "rgba(237,232,223,0.05)" : "rgba(26,23,20,0.05)" },
               beginAtZero: true,
@@ -1541,42 +1561,43 @@
       });
 
       document.getElementById("histChart").onmouseleave = () => setChartHoverDetail(null);
+      document.getElementById("chartFinding").textContent = total > 0
+        ? `${fmtPct(groupRate(currentPop))} of ${pop.label} accounts have 100+ sites`
+        : "No accounts in this group";
       document.getElementById("chartCaption").textContent =
-        "Accent = 100+ site buckets · bars = % of population · total: " +
-        fmtNum(total) + " " + pop.label.toLowerCase() + " accounts";
+        `100+ sites: ${fmtNum(pop.total.plus100)} of ${fmtNum(total)} accounts. Each bar shows a share of this group.`;
+      document.getElementById("bucketDetails").innerHTML = buckets.map((b, i) =>
+        `<tr><th scope="row">${b.bucket}</th><td>${fmtInt(b.accounts)}</td><td>${fmtPct(pcts[i])}</td></tr>`
+      ).join("");
+      document.getElementById("bucketTotal").innerHTML =
+        `<tr><th scope="row">Total</th><td data-total>${fmtNum(total)}</td><td>${fmtPct(bucketPct(total, total))}</td></tr>`;
     }
 
     function renderMeta() {
       const pop = getPop();
       document.getElementById("popSubtitle").textContent = pop.subtitle;
 
-      document.getElementById("snapGrid").innerHTML = POP_ORDER.map((key) => {
+      const ranked = [...POP_ORDER].sort((a, b) => groupRate(b) - groupRate(a));
+      const maxRate = groupRate(ranked[0]) || 1;
+      document.getElementById("snapGrid").innerHTML = ranked.map((key) => {
         const snap = DATA.populations[key];
         const isActive = key === currentPop;
-        const t = trendVsBaseline(key);
+        const rate = groupRate(key);
         return `
-          <div class="snap-card${isActive ? " active-pop" : ""}" data-snap="${key}" role="button" tabindex="0" aria-label="Switch to ${snap.label}">
-            <div class="snap-label">${snap.label}</div>
-            <div class="snap-value">
-              <strong>${fmtNum(snap.total.accounts)}</strong>
-              accounts · ${fmtNum(snap.total.plus100)} with 100+
-            </div>
-            <div class="snap-pct">${fmtPct(snap.total.pct, 2)}</div>
-            <span class="trend-chip ${t.cls}" style="margin-top:8px">
-              <i class="ph ${t.icon}" aria-hidden="true"></i>
-              ${t.label}
-            </span>
-          </div>
+          <button type="button" class="snap-card${isActive ? " active-pop" : ""}" data-snap="${key}">
+            <span class="snap-value"><strong>${snap.label}</strong>${fmtNum(snap.total.plus100)} of ${fmtNum(snap.total.accounts)} accounts</span>
+            <span><span class="snap-track" style="display:block" aria-hidden="true"><span style="width:${100 * rate / maxRate}%"></span></span>
+              <span class="snap-pct">${fmtPct(rate)}</span></span>
+            <span class="trend-chip neutral">${gapLabel(key)}</span>
+          </button>
         `;
       }).join("");
 
       document.querySelectorAll(".snap-card").forEach((card) => {
-        card.addEventListener("click", () => setPopulation(card.dataset.snap));
-        card.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setPopulation(card.dataset.snap);
-          }
+        card.addEventListener("click", () => {
+          setPopulation(card.dataset.snap);
+          setTab("overview");
+          document.querySelector("#popToggleTop .active").focus();
         });
       });
 

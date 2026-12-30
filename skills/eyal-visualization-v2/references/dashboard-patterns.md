@@ -24,8 +24,8 @@ DATA shape, population toggles, hover strip, snaps, insight, footer: this file +
 On multi-section or multi-tab dashboards:
 
 1. **Charts + KPIs stay open** -- the 5-second scan path.
-2. **Tables, example lists, heatmaps, explorer results, appendices** -- `collapse-card`, no `open` attribute.
-3. **Per-category drill-down** -- card headline visible; initiators + examples in nested `collapse-nested`.
+2. **Secondary numbers, example lists and appendices** -- `collapse-card`, no `open` attribute. Keep a primary heatmap visible. A sampler opens directly to matching records.
+3. **Per-category drill-down** -- chart and conclusion visible; [examples and source records](analytics-storytelling.md#evidence-drill-down) on demand.
 4. **Summary line on the right** -- `.collapse-meta` with row counts (`96 loops · 5 examples`).
 
 Recipe: [state-patterns.md](state-patterns.md) collapsible section.
@@ -95,7 +95,7 @@ Master gated list: [SKILL.md](../SKILL.md#invocation-checklist). Visual laws: [S
 - [ ] Trend chips for cross-pop comparison; no histogram sparklines
 - [ ] Copy-scan passed; extra explanation in hover; `copy-check.py` exits 0
 - [ ] Hero chips ≤3 × ≤4 words -- scope / window / n / freshness, no pipeline or tool names
-- [ ] Light default; dark mode token overrides in `body.dark { }` sibling of `:root`
+- [ ] Start with `<body class="dark">`, a Light mode toggle and `body.dark { }` as a sibling of `:root`.
 - [ ] `generated_at` in footer; canonical `fmtNum` / `fmtInt` / `fmtPct`; null → `-`
 - [ ] No em dash, en dash, or `--` in UI copy; use `-`
 - [ ] `prefers-reduced-motion` respected; action-card glow off under it

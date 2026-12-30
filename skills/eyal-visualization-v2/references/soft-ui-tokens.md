@@ -168,7 +168,7 @@ code {
 
 Skipping the `code` rule is the usual cause of a stray third font -- the UA default is Courier at an unscaled size.
 
-Cards: white `--surface`, no border, `--shadow-md`, `--radius-lg`.
+Cards: `--surface` (dark by default, white in light mode), no border, `--shadow-md`, `--radius-lg`.
 
 Pill toggles: track `--canvas-deep`; active = solid `--accent` + white text.
 

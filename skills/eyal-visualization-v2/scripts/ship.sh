@@ -19,14 +19,15 @@ if [[ "$v_file" != "$v_yaml" || "$v_file" != "$v_stamp" ]]; then
   exit 1
 fi
 
-if [[ -x "$SRC/scripts/preship.sh" ]]; then
-  "$SRC/scripts/preship.sh"
+bash "$SRC/scripts/preship.sh"
+if [[ "${1:-}" == "--check-only" ]]; then
+  exit 0
 fi
 
 CLAUDE_DEST="$HOME/.claude/skills/$SKILL"
 if [[ "$SRC" != "$CLAUDE_DEST" ]]; then
   mkdir -p "$CLAUDE_DEST"
-  rsync -a --delete --exclude '.git' --exclude '__pycache__' "$SRC/" "$CLAUDE_DEST/"
+  rsync -a --delete --exclude '.git' --exclude '__pycache__' --exclude '.check-deps' "$SRC/" "$CLAUDE_DEST/"
   echo "Synced: $CLAUDE_DEST"
 fi
 
@@ -36,7 +37,7 @@ ship_to() {
   tmp="$(mktemp -d)"
   git clone --depth 1 "git@github.com:${repo}.git" "$tmp/repo"
   mkdir -p "$tmp/repo/skills/$SKILL"
-  rsync -a --delete --exclude '.git' --exclude '__pycache__' "$SRC/" "$tmp/repo/skills/$SKILL/"
+  rsync -a --delete --exclude '.git' --exclude '__pycache__' --exclude '.check-deps' "$SRC/" "$tmp/repo/skills/$SKILL/"
   (
     cd "$tmp/repo"
     git add -A

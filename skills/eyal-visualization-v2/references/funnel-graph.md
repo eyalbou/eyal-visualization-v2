@@ -91,7 +91,7 @@ Mobile (`max-width: 640px`): wrap arrows to a full-width row; drop track to `160
 | Stage 1 label | Population-specific (`Engaged sessions` vs `Contact flow conversations`) | Same label when the denominator is different |
 | Stage 2 / 3 | `Viewed modal` / `Submitted` (or the real stage names) | Internal action names (`4:1148`) |
 | `% from:` | Pill pair: `previous step` vs `first stage` | Raw `step` / `base` keys in the UI |
-| Conversion chip | `fmtPct(rate, 1)` only | Count on the chip; the count is on the column |
+| Conversion chip | `fmtPct(rate)` only | Count on the chip; the count is on the column |
 | Foot: biggest drop | `{label} · {fmtNum(n)}` | Two competing "biggest" stories |
 | Ranges | `Aug 6 - Aug 18` | Em dash, en dash, `--` |
 
@@ -393,7 +393,7 @@ function renderSurveyFunnel() {
       '<div class="funnel-arrow funnel-arrow--to-' + toStage + '">' +
         '<div class="funnel-arrow-body">' +
           '<i class="ph ph-arrow-right" aria-hidden="true"></i>' +
-          '<span class="funnel-conv">' + fmtPct(pct, 1) + "</span>" +
+          '<span class="funnel-conv">' + fmtPct(pct) + "</span>" +
         "</div>" +
       "</div>"
     );

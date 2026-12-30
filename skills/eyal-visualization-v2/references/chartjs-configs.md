@@ -1,6 +1,6 @@
 # Chart.js Configuration (v2)
 
-Bar datalabels, combo, threshold colors, plus v2 defaults: `tension: 0.4`, `borderRadius: 12` on bars, grid `rgba(0,0,0,0.06)`, colors from `--accent`.
+Bar datalabels, dated lines and threshold colors. Defaults: `tension: 0`, `borderRadius: 12` on bars, grid `rgba(0,0,0,0.06)`, colors by valence.
 
 **Survey / conversion funnel:** do not use Chart.js. CSS column recipe: [funnel-graph.md](funnel-graph.md).
 
@@ -13,8 +13,10 @@ Pick by the **question**. Implementations live here, in [overflow-rules.md](over
 | Question | Chart |
 |----------|--------|
 | Rank / compare categories / drivers | Horizontal bar, volume sort, end labels. Y-axis is `Name (n)` two-tone (name in `--ink`, parens in `--ink-soft`, count in the **subject color** via `fmtNum` -- Cara n is always Cara teal, never winner fill). Long names → horizontal, not vertical. [Name (n) labels](#horizontal-bar-category-labels-name--n) |
-| Few discrete periods (quarters, 4-8 weeks) | Vertical bar |
-| Trend over continuous time | Smooth line `tension: 0.4`. Two series → dual-line + crosshair. 5+ series → small multiples |
+| How did it change over time? | [Dated lines](#dated-lines) across the full selected span, even for a few weeks. For many series use small multiples on common axes or a series selector. Thin labels, not observations. |
+| How much in each separate period? | Vertical bars for discrete totals when the question is magnitude, not trajectory. |
+| What changed between two observations? | Paired dots or a signed gap bar, labeled endpoints, bases and delta. Two points establish a difference, not a sustained trend. |
+| Which themes are missing where? | Ranked bars for scope plus aligned dots by surface, or a labeled heatmap for many surfaces. [Check eligibility](analytics-storytelling.md#when-the-headline-hides-a-shift). |
 | Widget footer trend | Sparkline **only if dated**. Never under a histogram bucket |
 | Distribution / buckets / histogram | Vertical bar, `borderRadius: 12` |
 | Same buckets, 2-3 share metrics (users / conversations / tickets per bucket) | One metric at a time: vertical bar + pill toggle in the card header, bar in the metric's valence color, y max rescaled per metric, tooltip shows all metrics. Second pill group **Per bucket / Cumulative**: per bucket = bar, cumulative = filled area climbing to 100%. Not a grouped bar of 3 series. [Recipe](state-patterns.md#one-metric-at-a-time-bucket-chart) |
@@ -23,11 +25,11 @@ Pick by the **question**. Implementations live here, in [overflow-rules.md](over
 | Ordered negative scale (mild → rage, TOR bands) | Stacked HTML bar, **rank** order, `--sev-*` |
 | Sequential conversion (eligible → viewed → submitted) | CSS column funnel. Not Chart.js, not Sankey |
 | Where units go: one whole splits into destinations, 2+ levels (sets, routes, outcomes) | SVG flow graph ([flow-graph.md](flow-graph.md)). Not Chart.js, no plugin. Tree only, children sum to parent |
-| Cross-population compare | KPI + trend chips + snap grid (not a grouped bar of 12 pops) |
-| Why did it move between A and B (reasons, comment themes, drivers) | Size + shift rows in CSS: size bar + diverging change bar + example quote, faded when it could be chance. Not a grouped A/B bar, not a share table with p. [Recipe](component-recipes.md#size--shift-rows-ab-cause-comparison) |
+| Cross-population compare | Ranked common-scale bars with group bases and labeled gaps vs the reference. Snap cards can carry the bars. No time arrows for groups. |
+| Why did it move between A and B (reasons, comment themes, drivers) | [Size + shift rows](component-recipes.md#size--shift-rows-ab-cause-comparison), with safe examples if available. |
 | Density over calendar time | CSS heatmap. Accent ramp if magnitude-only; `--sev-*` if the cell is a bad-when-up rate |
-| Exact values / audit / many columns | Table (`fmtInt`). Collapse if long |
-| Volume + rate together over few categories | Combo (bars + line), dual axis. Disable datalabels on one series |
+| Exact values / audit | Closed details below the visual. Open table only for lookup, sampler, audit or explicit request. Column count is not a reason to lead with a table. |
+| Volume and rate | Show n beside the rate, or aligned panels with separate units. Never draw a line across unordered categories. |
 | Relationship / correlation | Scatter (rare). Do not connect unordered categories with a line |
 | Single status number | KPI card. Not a one-bar chart. Not a gauge |
 
@@ -56,7 +58,7 @@ The string must match `--font` in CSS exactly. Never introduce a mono stack into
 
 **No-ops:** if the pill / tab / filter / metric / theme is already that value, return before `renderAll()` or `chart.update`. Rebuilding an unchanged series is still a flash. [No motion on no-ops](state-patterns.md#no-motion-on-no-ops).
 
-Axis ticks and bar end labels use the canonical `fmtNum` from [SKILL.md](../SKILL.md#number-formatting) -- all digits below 1K, `K` at one decimal minimum up to 1M (`1.0K`, `26.0K`, `25.16K`, never `26K`), `M` at two decimals:
+Axis ticks and bar end labels use the canonical `fmtNum` from [SKILL.md](../SKILL.md#number-formatting) -- all digits below 1K, `K` at exactly one decimal up to 1M (`1.0K`, `26.0K`, `25.2K`, never `26K`), `M` at two decimals:
 
 ```javascript
 ticks: { callback: (v) => fmtNum(v), font: { family: FONT_FAMILY, size: 14, weight: "600" } }
@@ -105,13 +107,13 @@ plugins: {
     },
     formatter: (value, ctx) => {
       const row = rows[ctx.dataIndex];
-      return `${row.count} (${fmtPct(row.share_of_loops, 0)})`;
+      return `${row.count} (${fmtPct(row.share_of_loops)})`;
     },
   },
 },
 ```
 
-For intent loop charts: `${loops} (${fmtPct(loop_rate, 0)})`.
+For intent loop charts: `${loops} (${fmtPct(loop_rate)})`.
 
 **Sort:** default highest volume / share on top. Optional **Volume** | **Survey order** toggle. Ties keep catalog order. Filter pills may stay in survey/form order.
 
@@ -235,25 +237,30 @@ Counts in tooltips use `fmtInt`. Rates `fmtPct`. Gaps `pp`. Null → `-`.
 
 ---
 
-## Smooth line chart (minimal axes)
+## Dated lines
+
+Use one row per calendar bucket in order, including missing buckets (`null`). `start` and `end` are inclusive date strings. `hits` and `base` count the same unit. Use this recipe for regular periods; use a proportional time axis for irregular observations. Label the period, population and base outside the canvas. Use [one shared window](state-patterns.md#date-window).
 
 ```javascript
-datasets: [{
-  tension: 0.4,
-  borderWidth: 2,
-  pointRadius: 0,
-  pointHoverRadius: 5,
-  pointHoverBackgroundColor: accent,
-  fill: false,
-}],
-plugins: {
-  legend: { display: false },
-  datalabels: { display: false },
-},
-interaction: { intersect: false, mode: "index" },
+function rateLine(rows, label, color) {
+  return {
+    label, borderColor: color, borderWidth: 2, fill: false,
+    tension: 0, spanGaps: false,
+    data: rows.map(r => r.base > 0 && r.hits != null ? 100 * r.hits / r.base : null),
+    pointRadius: rows.length <= 30 ? 3 : rows.length < 120 ? 1 : 0,
+    pointHoverRadius: 5,
+  };
+}
+// Chart data: {labels: rows.map(r => r.start), datasets: [rateLine(rows, label, color)]}
+// y.ticks.callback = fmtPct; plugins.datalabels.display = false
+// For each series, pass its own rows at the hovered index:
+function rateHover(row, value) {
+  if (value == null) return ["No data"];
+  return [`${row.start} - ${row.end}`, `${fmtPct(value)} (${fmtInt(row.hits)} of ${fmtInt(row.base)})`];
+}
 ```
 
-Tooltip: bold value, accent border -- fintech dashboard style.
+Use `interaction: {intersect: false, mode: "index"}` with the [hover rules](#chart-hover--tooltip-must-sit-on-top). Keep isolated observations visible as dots even on dense series. No smoothing across turning points or gaps. If only one valid point remains, show a snapshot; for two, show a labeled gap.
 
 ---
 
@@ -272,7 +279,7 @@ function createSparkline(canvas, series, accent) {
         borderColor: accent,
         backgroundColor: accent + "22",
         fill: true,
-        tension: 0.4,
+        tension: 0, spanGaps: false,
         pointRadius: 0,
         borderWidth: 2,
       }],
@@ -293,7 +300,7 @@ Container: `height: 36px` below metric value in widget cards.
 
 ## Dual-line chart + crosshair
 
-For comparing two series (financial dashboard ref):
+For comparing two series with the same unit. This callback is for counts; for rates use `rateHover` above with each series' own denominator.
 
 ```javascript
 options: {
@@ -361,7 +368,7 @@ For density-over-time when cell count is manageable (< 53 weeks x 7 days). Accen
 .heatmap-cell[data-level="4"] { background: var(--accent); }
 ```
 
-Populate levels from data in JS. Prefer table alongside for accessibility.
+Populate levels from data in JS. Label the scale and include accessible tabular detail in a closed disclosure.
 
 ---
 

@@ -8,11 +8,12 @@ Hero copy (title = research name; subtitle = why / get in ≤35 words, ≤2 sent
 
 ## North-star questions
 
-Before building, list the 3-5 questions the viewer must answer without opening a spreadsheet:
+Before building, name the questions the viewer must answer without opening a spreadsheet:
 
 | Pattern | Example questions |
 |---------|-------------------|
 | Prevalence | How common is X in the sampled population? |
+| Movement | When did it change, by how much, and which groups moved in opposite directions? |
 | Drivers | What are the main root causes / reasons? |
 | Initiators | What triggers each driver? (intent, channel, product area) |
 | Proof | What do top drivers look like in real examples? |
@@ -24,11 +25,22 @@ Put **why read / what you get** in the **hero subtitle**: **≤35 words, max 2 s
 
 ---
 
-## Single population rule
+## Scope and movement
 
-- One headline rate for the **whole analyzed sample**
-- Never show batch names, CTAS labels, or dedup rules in hero KPIs or narrative tabs
-- Pipeline metadata belongs in **Methodology** only (collapsed `<details>` or last tab)
+Write the intended read before choosing the chart: **[who and when] · [count and eligible base] · [finding vs named comparison]**. Omit the comparison when none exists. Put scope beside the visual, not in hover. Keep pipelines and joins in Methodology.
+
+- **Time:** use the requested range, otherwise the full available span. Label the grain, actual dates and missing or incomplete periods. Keep missing points as gaps. Partial periods do not count as a decline. For exploration, connect [date inputs and sliders](state-patterns.md#date-window) to one window across tabs.
+- **Rates:** compute each period from its own eligible base. Recompute a window from counts, never the mean of percentages. Sum only disjoint, additive counts; deduplicate distinct people over the selected window. A zero or unknown base yields `-`, not 0.0%. Show the base near the rate and the exact numerator and denominator on hover.
+- **Change:** compare like periods and eligibility rules. Label both endpoints and the signed difference. Distinguish sustained movement from a one-period spike or an endpoint gap. Check the intervening points, thin bases and changes in population mix. Do not claim a cause from timing alone.
+- **Filters:** derive the title, conclusion, KPIs, charts, details and examples from the same selection. Mark static cross-group findings or recommendations with their fixed scope. If a cut cannot be recomputed, say so; never leave a stale conclusion. With no observations show an empty state and reset. With one observation show a snapshot.
+
+### When the headline hides a shift
+
+Look for large or opposing moves inside the same population. For example, complaints and positive feedback can both increase while the overall satisfaction rate stays flat. Show the size of each alongside its movement. Do not assume the two explain the total unless the breakdown reconciles.
+
+- **Ordered scores:** group by meaning when the scale supports it. For a five-point satisfaction scale with a neutral midpoint, show 1+2 / 3 / 4+5 in order. Preserve individual scores in details. Do not impose this split on other scales.
+- **Different signals:** plot coded text themes and structured selections separately on aligned dates. Distinguish share of classified comments, share of eligible respondents selecting an option and share of all picks. State when multiple selections can exceed 100%. Flag changes in coding coverage, available options or menu eligibility.
+- **Missing options across surfaces:** rank unmapped themes by affected count and share. Show aligned dots or small multiples by surface with each surface's eligible base. Use a labeled heatmap for many intersections. Distinguish unavailable options, missing observations and measured zero. Check the actual choices offered before calling a theme a gap.
 
 ---
 
@@ -67,9 +79,18 @@ Ask: if the reader left after Tab 1, would they know the stake? Volume of who sa
 
 Each tab should make the next one inevitable. Example: Overview (who submits) → Satisfaction (how they score, where Cara wins) → What was wrong (why low scores) → Recommendations (what to do) → Sampling (read the sessions) → Methodology (how the numbers were built).
 
-If you found something surprising, do not open with it. Build the path so the finding is the payoff of the previous chart.
+Put the main finding where the reader sees its supporting visual. Use later tabs to explain what drives it.
 
 ---
+
+## Evidence drill-down
+
+When safe records exist and the reader needs examples, connect the visual to them. An aggregate-only dashboard can still use a filter recap.
+
+1. Make the subcategory label a button. Hover or focus previews 2-3 representative examples as short bullets, fewer if needed. Offer a touch equivalent and Escape to dismiss. Examples must match the active slice.
+2. Click or keyboard activation opens Sampling with the exact reason or subcategory selected. Carry date range, population, surface, score band and other active filters by stable keys. Show editable filters and the matching count. Distinguish samples shown from the full eligible base. Never fall back silently to unrelated rows.
+3. Show the source link on the record ID, rating as a text-labeled chip and classified reason as a filter. For comments show permitted original text when present, with a separately labeled English translation when available. Never replace the original with a summary or invent a translation. Back restores the chart, filters, scroll and focus.
+4. Redact personal details **before** embedding any data, including originals, translations, `title` attributes and exports. Render text with `textContent` or escape it. Use verified, authorized record links only. If examples cannot be shared, omit them and explain the restriction.
 
 ## Sampling table: IDs are the links
 
@@ -103,15 +124,15 @@ For taxonomy / RCA dashboards, each **top driver** gets a block:
 ```
 Headline: driver name + share
 Plain-English definition (hover)
-Top initiators table (what triggered this driver)
-N example rows (links + snippet)
+Ranked initiator bars or dated lines, according to the question
+Matching examples in Sampling; full figures in closed details
 ```
 
 Do not rely on intent-only samplers when the story is about **drivers** -- invert the cross-tab.
 
 ### A vs B drivers: shift over report
 
-When the driver question is "what changed between A and B", the primary visual is **size + shift rows**, not a table of A share, B share and p. Size = how big the cause is (both groups together). Change = B minus A in pp, valence colored, faded when it could be chance. One example quote per cause stays visible. P-values never reach the screen; full numbers sit in a closed collapse. Rules: [SKILL.md](../SKILL.md#comparisons-show-the-shift-not-the-report). Recipe: [component-recipes.md](component-recipes.md#size--shift-rows-ab-cause-comparison).
+Use [size + shift rows](../SKILL.md#comparisons-show-the-shift-not-the-report) for A vs B drivers. [Recipe](component-recipes.md#size--shift-rows-ab-cause-comparison).
 
 ---
 
@@ -132,7 +153,7 @@ Use `chartjs-plugin-datalabels` on horizontal bar charts:
 
 ## Nested distribution
 
-When chart B is how a **segment of chart A** breaks (Dissatisfied → heat among the dissatisfied), put a connector between the cards: Phosphor `ph-arrow-down` + one line naming the subset. Derive n from `DATA` (`fmtInt`). Do not rely on titles alone. Full recipe: [color-valence.md](color-valence.md#7-nested-distribution-drill-down-arrow).
+When chart B is how a **segment of chart A** breaks (Dissatisfied → heat among the dissatisfied), put a connector between the cards: Phosphor `ph-arrow-down` + one line naming the subset. Derive n from `DATA` (`fmtNum`). Do not rely on titles alone. Full recipe: [color-valence.md](color-valence.md#7-nested-distribution-drill-down-arrow).
 
 ---
 
@@ -154,12 +175,12 @@ Chart.js tooltips for bar hover detail. Never use `title=` alone for critical me
 Canonical scale and implementations (including `fmtPct`): [SKILL.md](../SKILL.md#number-formatting).
 
 - `fmtNum(n)` for counts on display surfaces -- KPIs, axes, bar labels, narrative prose
-- `fmtInt(n)` for counts in tables and tooltips -- those are the audit trail, keep exact digits
-- `fmtPct(x, d)` for all rates -- never raw decimals in UI; movements in `pp`
+- `fmtInt(n)` for detail counts in tables and tooltips (totals use `fmtNum`) -- those are the audit trail, keep exact digits
+- `fmtPct(x)` for all rates -- never raw decimals in UI; movements in `pp`
 - Never `toLocaleString()`
 - Tables: `font-variant-numeric: tabular-nums` on numeric columns
 
-Prose reads as speech, so it takes the compact form: "25.16K events, 67.96% of the total" -- not "25,161".
+Prose reads as speech, so it takes the compact form: "25.2K events, 68.0% of the total" -- not "25,161".
 
 ---
 
