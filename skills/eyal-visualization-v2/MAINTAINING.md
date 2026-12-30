@@ -8,6 +8,8 @@ Willow counts `references/*.md` as references and `assets/*` as assets. HTML sta
 
 For local-only validation use `bash scripts/ship.sh --check-only`. It checks all version stamps and runs preship, then exits before sync or push. Preship requires all four rendered HTML assets to pass `scripts/number-check.cjs`. Install Chrome and the pinned browser driver per [Number formatting](SKILL.md#number-formatting). The local `.check-deps` directory is excluded from both syncs. Run `node scripts/test-numbers.cjs` for boundary and negative browser fixtures. Before Stash, run the gate again on the actual dashboard, never just the starters.
 
+Preship also runs `node scripts/test-story.cjs`. It exercises the analytics starter's ranked bars, keyboard drill-down, closed details and responsive layout, then runs the [date window](references/state-patterns.md#date-window) and [dated line](references/chartjs-configs.md#dated-lines) snippets directly from the references. The test checks behavior, not whether a finding is supported by the source.
+
 After **any** edit to this skill:
 
 1. Keep `~/.cursor/skills/eyal-visualization-v2` as the working copy.

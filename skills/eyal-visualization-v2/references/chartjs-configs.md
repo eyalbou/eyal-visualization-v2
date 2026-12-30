@@ -239,15 +239,16 @@ Counts in tooltips use `fmtInt`. Rates `fmtPct`. Gaps `pp`. Null → `-`.
 
 ## Dated lines
 
-Use one row per calendar bucket in order, including missing buckets (`null`). `start` and `end` are inclusive date strings. `hits` and `base` count the same unit. Use this recipe for regular periods; use a proportional time axis for irregular observations. Label the period, population and base outside the canvas. Use [one shared window](state-patterns.md#date-window).
+Use one row per calendar bucket in order, including missing buckets (`hits: null, base: null`). `start` and `end` are inclusive date strings. `hits` and `base` count the same unit. Use this recipe for regular periods; use a proportional time axis for irregular observations. Label the period, population and base outside the canvas. Use [one shared window](state-patterns.md#date-window).
 
 ```javascript
 function rateLine(rows, label, color) {
+  const data = rows.map(r => r.base > 0 && r.hits != null ? 100 * r.hits / r.base : null);
+  const radius = rows.length <= 30 ? 3 : rows.length < 120 ? 1 : 0;
   return {
-    label, borderColor: color, borderWidth: 2, fill: false,
+    label, data, borderColor: color, borderWidth: 2, fill: false,
     tension: 0, spanGaps: false,
-    data: rows.map(r => r.base > 0 && r.hits != null ? 100 * r.hits / r.base : null),
-    pointRadius: rows.length <= 30 ? 3 : rows.length < 120 ? 1 : 0,
+    pointRadius: data.map((v, i) => v != null && data[i-1] == null && data[i+1] == null ? 3 : radius),
     pointHoverRadius: 5,
   };
 }

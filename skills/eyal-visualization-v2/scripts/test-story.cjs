@@ -31,6 +31,8 @@ async function checkSnapshot(page) {
     await page.setViewportSize({width, height: 800});
     for (const tab of ['overview', 'populations']) {
       await page.click(`[data-tab="${tab}"]`);
+      // Chart.js resizes its canvas via ResizeObserver on the next paint.
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tab} overflow at ${width}`);
     }
   }

@@ -311,15 +311,15 @@ Place in `.page-chrome` for analytics archetype.
 
 ## Collapsible drill-down sections (default closed)
 
-**Rule:** Keep headline metrics and primary charts visible. Collapse long secondary content -- breakdown tables, example lists, heatmaps, explorer results, appendices -- **closed by default**. Critical on multi-tab analytics dashboards.
+**Rule:** Keep headline metrics, primary visuals and the selected sampler results visible. Secondary figures and appendices start closed.
 
 ### When to collapse
 
 | Keep visible | Collapse (default closed) |
 |--------------|---------------------------|
 | Hero KPIs, section titles, primary chart | Intent / dimension breakdown tables |
-| Card headline + share % + one-line desc | Per-category initiator tables + conversation examples |
-| Filter controls + match count | Paginated / long result lists |
+| Card headline, share and ranked drivers | Exact breakdown and extra examples |
+| Filters, match count and selected sampler page | Extra lists outside Sampling |
 | Workflow tree / summary narrative | Methodology appendix, decision-rule reference blocks |
 
 Do **not** nest collapse inside collapse more than one level deep.
