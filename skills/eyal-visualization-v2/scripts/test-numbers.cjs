@@ -1,5 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const {tmpdir} = require('node:os');
+const {join} = require('node:path');
 const {spawnSync} = require('node:child_process');
 const {invalid} = require('./number-check.cjs');
 const vm = require('node:vm');
@@ -16,7 +18,8 @@ for (const file of fs.readdirSync(`${__dirname}/../assets`).filter(f => f.endsWi
 for (const text of ['1K','0.9K','25.16K','1.2M','1.000M','1000','25,161','9%','9.00%','42.0']) {
   assert(invalid({text,total:true}).length, text);
 }
-const dir = fs.mkdtempSync(`${__dirname}/fixture-`);
+// Keep temporary pages outside the skill even during a concurrent release.
+const dir = fs.mkdtempSync(join(tmpdir(), 'eyal-viz-fixture-'));
 try {
   function run(html, error) {
     const file = `${dir}/index.html`;
