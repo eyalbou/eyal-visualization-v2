@@ -39,7 +39,12 @@ async function checkSnapshot(page) {
 }
 
 async function checkDates(page) {
-  await page.setContent(recipe('state-patterns', 'Date window', 'html'));
+  // Keep the starter's real Chart.js and formatters in this test-only view.
+  const picker = recipe('state-patterns', 'Date window', 'html');
+  await page.evaluate(html => {
+    histChart.destroy();
+    document.body.innerHTML = html + '<canvas id="testSeries"></canvas>';
+  }, picker);
   await page.addScriptTag({content: recipe('state-patterns', 'Date window', 'javascript')});
   await page.addScriptTag({content: recipe('chartjs-configs', 'Dated lines', 'javascript')});
   await page.evaluate(() => {
@@ -51,6 +56,19 @@ async function checkDates(page) {
   });
   const latest = () => page.evaluate(() => updates.at(-1));
   assert.deepEqual(await latest(), [0, null, null, 50]);
+  const result = await page.evaluate(() => {
+    const series = rateLine(periods, 'Rate', 'blue');
+    const chart = new Chart(document.querySelector('#testSeries'), {
+      type: 'line', data: {labels: periods.map(r => r.start), datasets: [series]},
+      options: {plugins:{datalabels:{display:false}}}
+    });
+    const gaps = chart.getDatasetMeta(0).data.map(point => point.skip);
+    chart.destroy();
+    return {gaps, connect: series.spanGaps, hover: rateHover(periods[3], series.data[3])};
+  });
+  assert.deepEqual(result.gaps, [false, true, true, false]);
+  assert.equal(result.connect, false);
+  assert.equal(result.hover[1], '50.0% (5 of 10)');
   await page.locator('[aria-label="First period"]').press('ArrowRight');
   assert.equal(await page.locator('input[type=date]').first().inputValue(), '2026-01-02');
   assert.deepEqual(await latest(), [null, null, 50]);
@@ -73,7 +91,6 @@ async function main() {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await checkSnapshot(page);
-    await page.goto('about:blank');
     await checkDates(page);
     assert.deepEqual(errors, []);
     console.log('PASS snapshot comparison, closed details, drill-down, widths, date sync, gaps and reset');

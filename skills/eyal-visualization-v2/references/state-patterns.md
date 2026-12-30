@@ -275,7 +275,7 @@ On icon buttons, position absolute top-right:
 
 ## Trend chip (metric context)
 
-See [component-recipes.md](component-recipes.md). States: `.up` (green), `.down` (red), `.neutral` (gray).
+See [component-recipes.md](component-recipes.md). Use `.better`, `.worse` or `.neutral` by meaning. A difference between populations is not a time trend.
 
 Inverted metrics (error rate): flip color logic -- lower is better.
 

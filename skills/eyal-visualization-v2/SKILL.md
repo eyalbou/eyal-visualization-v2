@@ -1,12 +1,12 @@
 ---
 name: eyal-visualization-v2
 description: Use when the user asks to "eyal visualize v2", "/eyal-visualize-v2", "soft UI dashboard", "build dashboard v2", "app shell dashboard", or wants the Soft UI system (full-page geometric hero, rounded cards, pill nav, trend chips). Self-contained -- do not read eyal-visualization v1. No decorative images. Defer to studio-data-visualization only for Wix branding.
-version: 0.26.1
+version: 0.27.0
 ---
 
 # Eyal Visualization v2 (Soft UI)
 
-**Skill version 0.26.1** -- same value as [VERSION](VERSION) and the YAML `version` above. To check you are current, compare your `VERSION` file against `VERSION` on `main` in `eyalbou/eyal-visualization-v2`. Older copy: pull the repo, or in Willow resync From GitHub.
+**Skill version 0.27.0** -- same value as [VERSION](VERSION) and the YAML `version` above. To check you are current, compare your `VERSION` file against `VERSION` on `main` in `eyalbou/eyal-visualization-v2`. Older copy: pull the repo, or in Willow resync From GitHub.
 
 Standalone skill. Geometric hero, dark canvas, rounded cards, pills, trend chips, optional app shell. Do **not** open `eyal-visualization` v1 files. Defer to `studio-data-visualization` only when the user asks for Wix branding.
 
@@ -441,13 +441,13 @@ Pick by the **question**, not by habit. **Never:** pie, radar, Chart.js funnel /
 const DATA = {
   generated_at: "2026-06-17T10:00:00Z",
   populations: {
-    segment_a: { label: "Display Name", subtitle: "SQL definition",
-      total: { count: 1200, rate: 4.5 }, series: [] },
+    segment_a: { label: "Display Name", subtitle: "Who is included",
+      total: { hits: 54, base: 1200 }, series: [] },
   },
 };
 ```
 
-Pre-aggregate before embedding. `data-pop="segment_a"`; visible text uses `.label`. `renderAll()` updates KPIs, chart, and snaps together; finding and rec cards are static HTML. SQL pointer lives on the Methodology tab; footer: `Generated {fmtDate(DATA.generated_at)}`.
+Pre-aggregate before embedding. `data-pop="segment_a"`; visible text uses `.label`. A snapshot has no series. For a [dated line](references/chartjs-configs.md#dated-lines), store `start`, `end`, `hits` and `base` per period. `generated_at` is not an observation date. `renderAll()` updates the selected scope together; label static finding and recommendation cards with their fixed scope. SQL pointer lives on the Methodology tab; footer: `Generated {fmtDate(DATA.generated_at)}`.
 
 In-skill proofs: `assets/analytics-starter.html` (full tab arc), `assets/funnel-graph.html`, `assets/flow-graph.html`.
 
